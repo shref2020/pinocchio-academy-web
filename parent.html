@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pinocchio Academy | تطبيق ولي الأمر</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; background-color: #f0f5ff; -webkit-tap-highlight-color: transparent; }
+    .nav-btn.active { color: #1d4ed8; }
+    .nav-btn.active span.icon-bg { background-color: #dbeafe; }
+    .safe-bottom { padding-bottom: 5.5rem; }
+  </style>
+</head>
+<body class="text-slate-800 max-w-md mx-auto min-h-screen bg-slate-50 shadow-2xl relative">
+
+  <!-- ==================== شريط التنبيهات ==================== -->
+  <div id="toast-box" class="hidden fixed top-4 left-1/2 -translate-x-1/2 z-[100] w-[92%] max-w-sm">
+    <div id="toast-content" class="p-3.5 rounded-2xl shadow-xl font-bold text-xs flex justify-between items-center gap-2">
+      <span id="toast-msg"></span>
+      <button onclick="hideToast()" class="text-base leading-none">&times;</button>
+    </div>
+  </div>
+
+  <!-- ==================== 1. شاشة تسجيل الدخول وتفعيل الحساب ==================== -->
+  <div id="login-screen" class="min-h-screen flex flex-col justify-center bg-gradient-to-b from-blue-700 via-blue-800 to-indigo-900 p-6 text-white">
+    <div class="text-center mb-6">
+      <div class="w-20 h-20 bg-amber-400 text-slate-900 rounded-3xl flex items-center justify-center text-4xl font-extrabold mx-auto mb-3 shadow-xl">P</div>
+      <h1 class="text-2xl font-extrabold">Pinocchio Academy</h1>
+      <p class="text-blue-200 text-sm mt-1">تطبيق أولياء الأمور لمتابعة طفلك</p>
+    </div>
+
+    <div class="bg-white text-slate-800 rounded-3xl p-6 shadow-2xl">
+      <div class="grid grid-cols-2 gap-2 bg-slate-100 p-1 rounded-2xl mb-5 text-xs font-extrabold">
+        <button type="button" id="btn-mode-login" onclick="setAuthMode('login')" class="bg-blue-700 text-white py-2.5 rounded-xl transition">تسجيل الدخول</button>
+        <button type="button" id="btn-mode-signup" onclick="setAuthMode('signup')" class="text-slate-600 py-2.5 rounded-xl transition">تفعيل حساب جديد</button>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف المسجل (أو البريد الإلكتروني)</label>
+          <input type="text" id="login-identifier" required placeholder="010xxxxxxxx"
+            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور</label>
+          <input type="password" id="login-password" required placeholder="••••••••"
+            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-2xl text-sm focus:ring-2 focus:ring-blue-600 outline-none" />
+        </div>
+        <div id="login-error" class="hidden text-red-600 text-xs bg-red-50 p-3 rounded-xl font-bold"></div>
+        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3.5 rounded-2xl shadow-lg transition">
+          دخول للتطبيق
+        </button>
+      </form>
+
+      <form id="signup-form" class="hidden space-y-3.5">
+        <p class="text-[11px] text-blue-800 bg-blue-50 p-2.5 rounded-xl font-bold">
+          أدخل رقم الهاتف المسجل في إدارة الأكاديمية واختر كلمة مرور خاصة بك لربط طفلك تلقائياً.
+        </p>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">اسم ولي الأمر</label>
+          <input type="text" id="signup-name" required placeholder="الاسم بالكامل"
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف المسجل بالإدارة</label>
+          <input type="tel" id="signup-phone" required placeholder="010xxxxxxxx"
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm outline-none" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">إنشاء كلمة مرور خاصة بك</label>
+          <input type="password" id="signup-password" required minlength="6" placeholder="6 أحرف أو أرقام على الأقل"
+            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm outline-none" />
+        </div>
+        <div id="signup-error" class="hidden text-red-600 text-xs bg-red-50 p-3 rounded-xl font-bold"></div>
+        <button type="submit" id="signup-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-2xl shadow-lg transition">
+          تفعيل الحساب وربط الطفل
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== واجهة التطبيق الرئيسية ==================== -->
+  <div id="app-shell" class="hidden min-h-screen flex flex-col safe-bottom">
+
+    <!-- الهيدر العلوي -->
+    <header class="bg-gradient-to-l from-blue-700 to-indigo-800 text-white p-5 rounded-b-3xl shadow-md">
+      <div class="flex justify-between items-center mb-3">
+        <div>
+          <p class="text-xs text-blue-200">أهلاً بك،</p>
+          <h2 id="parent-name" class="font-extrabold text-base">ولي الأمر</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="switchTab('notifications')" class="relative bg-white/15 p-2 rounded-xl hover:bg-white/25">
+            🔔
+            <span id="notif-badge" class="hidden absolute -top-1 -right-1 bg-red-500 text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold">0</span>
+          </button>
+          <button onclick="logout()" class="bg-white/15 px-3 py-2 rounded-xl text-xs font-bold hover:bg-red-500 transition">خروج</button>
+        </div>
+      </div>
+
+      <div class="bg-white/10 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+        <span class="text-xs text-blue-100 shrink-0">الطفل:</span>
+        <select id="child-selector" onchange="onChildChange()" class="w-full bg-transparent text-white font-bold text-sm outline-none">
+          <option value="" class="text-slate-800">جاري التحميل...</option>
+        </select>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 space-y-4">
+
+      <!-- الرئيسية -->
+      <section id="tab-home" class="tab-content space-y-4">
+        <div id="no-child-msg" class="hidden bg-amber-50 border border-amber-200 text-amber-800 p-4 rounded-2xl text-sm font-bold text-center">
+          لا يوجد أطفال مربوطون بحسابك حالياً. تأكد من تطابق رقم هاتفك مع المسجل في الإدارة.
+        </div>
+
+        <div id="child-summary-card" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+          <div class="flex items-center gap-4">
+            <div class="w-16 h-16 bg-blue-100 text-blue-800 rounded-2xl flex items-center justify-center text-3xl font-extrabold shrink-0">🧒</div>
+            <div>
+              <h3 id="home-child-name" class="font-extrabold text-lg text-slate-900">-</h3>
+              <p id="home-child-branch" class="text-xs text-slate-500">-</p>
+              <span id="home-child-code" class="inline-block mt-1 bg-blue-50 text-blue-800 font-mono text-[11px] font-bold px-2 py-0.5 rounded-lg">-</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 text-center pt-2 border-t border-slate-100">
+            <div class="bg-amber-50 p-2.5 rounded-2xl">
+              <p class="text-[11px] text-amber-700 font-bold">النجوم</p>
+              <p id="home-stars" class="text-lg font-extrabold text-amber-600">⭐ 0</p>
+            </div>
+            <div class="bg-emerald-50 p-2.5 rounded-2xl">
+              <p class="text-[11px] text-emerald-700 font-bold">حضور اليوم</p>
+              <p id="home-today-att" class="text-sm font-extrabold text-emerald-700 mt-1">—</p>
+            </div>
+            <div class="bg-blue-50 p-2.5 rounded-2xl">
+              <p class="text-[11px] text-blue-700 font-bold">الاشتراك</p>
+              <p id="home-sub-status" class="text-sm font-extrabold text-blue-800 mt-1">نشط</p>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between bg-slate-50 p-3 rounded-2xl">
+            <span class="text-xs font-bold text-slate-700">📸 الموافقة على نشر صور الطفل</span>
+            <input type="checkbox" id="home-photo-consent" onchange="togglePhotoConsent()" class="w-5 h-5 accent-blue-700" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <button onclick="switchTab('reports')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-right hover:bg-blue-50 transition">
+            <span class="text-2xl block mb-1">📝</span>
+            <span class="font-extrabold text-sm block">التقرير اليومي</span>
+            <span class="text-[11px] text-slate-400">الأكل والمزاج والجدول</span>
+          </button>
+          <button onclick="switchTab('photos')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-right hover:bg-blue-50 transition">
+            <span class="text-2xl block mb-1">📸</span>
+            <span class="font-extrabold text-sm block">ألبوم صور الطفل</span>
+            <span class="text-[11px] text-slate-400">صور الأنشطة اليومية</span>
+          </button>
+          <button onclick="switchTab('pickup')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-right hover:bg-blue-50 transition">
+            <span class="text-2xl block mb-1">🛡️</span>
+            <span class="font-extrabold text-sm block">الاستلام الآمن</span>
+            <span class="text-[11px] text-slate-400">إصدار QR و OTP</span>
+          </button>
+          <button onclick="switchTab('invoices')" class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100 text-right hover:bg-blue-50 transition">
+            <span class="text-2xl block mb-1">🧾</span>
+            <span class="font-extrabold text-sm block">الفواتير والدفع</span>
+            <span class="text-[11px] text-slate-400">الاشتراكات والمستحقات</span>
+          </button>
+        </div>
+
+        <!-- أحدث صور الطفل في الرئيسية -->
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100 space-y-3">
+          <div class="flex justify-between items-center">
+            <h4 class="font-extrabold text-sm text-slate-800">📸 أحدث صور الأنشطة</h4>
+            <button onclick="switchTab('photos')" class="text-xs font-bold text-blue-700">عرض الكل</button>
+          </div>
+          <div id="home-photos-preview" class="grid grid-cols-2 gap-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ألبوم الصور -->
+      <section id="tab-photos" class="tab-content hidden space-y-4">
+        <h3 class="font-extrabold text-slate-800 text-base">📸 ألبوم صور أنشطة الطفل</h3>
+        <div id="parent-photos-grid" class="grid grid-cols-2 gap-3"></div>
+      </section>
+
+      <!-- التقارير والحضور والجدول الأسبوعي -->
+      <section id="tab-reports" class="tab-content hidden space-y-4">
+        <h3 class="font-extrabold text-slate-800 text-base">📝 التقارير اليومية للطفل</h3>
+        <div id="reports-list" class="space-y-3"></div>
+
+        <h3 class="font-extrabold text-slate-800 text-base pt-2">📅 الجدول والوجبات الأسبوعي</h3>
+        <div id="parent-schedule-list" class="space-y-2 text-xs"></div>
+
+        <h3 class="font-extrabold text-slate-800 text-base pt-2">🗓️ سجل الحضور والغياب</h3>
+        <div id="attendance-list" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2 text-sm"></div>
+      </section>
+
+      <!-- الاستلام الآمن -->
+      <section id="tab-pickup" class="tab-content hidden space-y-4">
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-4">
+          <h3 class="font-extrabold text-blue-900 text-base">🛡️ إصدار تصريح استلام آمن (QR & OTP)</h3>
+          <p class="text-xs text-slate-500">اختر الشخص المصرح له بالاستلام لإصدار كود مؤقت صالح لمدة 30 دقيقة.</p>
+          <select id="pickup-person-select" class="w-full border border-slate-200 rounded-2xl px-3 py-2.5 text-sm bg-slate-50"></select>
+          <button onclick="generatePickupPass()" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-2xl shadow-md">
+            إصدار كود الاستلام الآن
+          </button>
+          <div id="active-pass-box" class="hidden bg-blue-50 border border-blue-200 rounded-2xl p-4 text-center space-y-2">
+            <p class="text-xs font-bold text-blue-800">اعرض هذا الرمز للمشرفة عند الاستلام:</p>
+            <div id="parent-qr-box" class="bg-white p-2 rounded-xl inline-block shadow-sm"></div>
+            <p class="text-xs text-slate-500">كود OTP المؤقت:</p>
+            <p id="parent-otp-code" class="text-3xl font-mono font-extrabold tracking-widest text-blue-900"></p>
+            <p id="parent-otp-exp" class="text-[11px] text-red-600 font-bold"></p>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100">
+          <h4 class="font-extrabold text-slate-800 text-sm mb-3">➕ إضافة شخص مصرح له بالاستلام</h4>
+          <form id="add-auth-pickup-form" class="space-y-2.5 text-sm">
+            <input type="text" id="auth-name" required placeholder="الاسم بالكامل *" class="w-full border rounded-xl px-3 py-2" />
+            <div class="grid grid-cols-2 gap-2">
+              <input type="text" id="auth-rel" required placeholder="صلة القرابة (الأب، الجد...)" class="border rounded-xl px-3 py-2" />
+              <input type="text" id="auth-phone" required placeholder="رقم الهاتف *" class="border rounded-xl px-3 py-2" />
+            </div>
+            <button type="submit" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs">+ حفظ الشخص المصرح له</button>
+          </form>
+        </div>
+      </section>
+
+      <!-- الفواتير -->
+      <section id="tab-invoices" class="tab-content hidden space-y-4">
+        <div class="bg-blue-900 text-white rounded-3xl p-4 text-xs space-y-1">
+          <p class="font-extrabold text-sm">💳 طرق الدفع المتاحة</p>
+          <p>يمكنك الدفع نقداً بالفرع أو عبر <strong>فودافون كاش / إنستا باي</strong> وإرسال صورة الإيصال للإدارة لتأكيد الفاتورة.</p>
+        </div>
+        <div id="invoices-list" class="space-y-3"></div>
+      </section>
+
+      <!-- النجوم -->
+      <section id="tab-stars" class="tab-content hidden space-y-4">
+        <div class="bg-gradient-to-l from-amber-400 to-amber-500 text-slate-900 rounded-3xl p-5 shadow-md text-center">
+          <p class="text-xs font-bold">رصيد Pinocchio Stars الحالي</p>
+          <p id="stars-big-balance" class="text-4xl font-extrabold mt-1">⭐ 0</p>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h4 class="font-extrabold text-sm text-slate-800 mb-3">🎁 كتالوج الهدايا والخصومات</h4>
+          <div id="rewards-catalog-list" class="space-y-2 text-sm"></div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h4 class="font-extrabold text-sm text-slate-800 mb-3">📜 سجل النجوم</h4>
+          <div id="stars-history-list" class="space-y-2 text-xs"></div>
+        </div>
+      </section>
+
+      <!-- الإشعارات والتقييم -->
+      <section id="tab-notifications" class="tab-content hidden space-y-4">
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h4 class="font-extrabold text-sm text-slate-800 mb-3">🔔 الإشعارات</h4>
+          <div id="notifications-list" class="space-y-2 text-xs"></div>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h4 class="font-extrabold text-sm text-slate-800 mb-3">⭐ قيّم الأكاديمية</h4>
+          <form id="review-form" class="space-y-2.5 text-sm">
+            <select id="rev-rating" class="w-full border rounded-xl px-3 py-2">
+              <option value="5">⭐⭐⭐⭐⭐ ممتاز (5 نجوم)</option>
+              <option value="4">⭐⭐⭐⭐ جيد جداً (4 نجوم)</option>
+              <option value="3">⭐⭐⭐ جيد (3 نجوم)</option>
+              <option value="2">⭐⭐ مقبول (نجمتان)</option>
+              <option value="1">⭐ يحتاج تحسين (نجمة)</option>
+            </select>
+            <textarea id="rev-comment" rows="2" placeholder="اكتب رأيك في الأكاديمية..." class="w-full border rounded-xl px-3 py-2 text-xs"></textarea>
+            <button type="submit" class="w-full bg-amber-500 text-slate-900 font-bold py-2 rounded-xl text-xs">إرسال التقييم</button>
+          </form>
+        </div>
+        <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-100">
+          <h4 class="font-extrabold text-sm text-slate-800 mb-3">📩 شكوى أو اقتراح للإدارة</h4>
+          <form id="complaint-form" class="space-y-2.5 text-sm">
+            <select id="comp-type" class="w-full border rounded-xl px-3 py-2 text-xs">
+              <option value="suggestion">اقتراح</option>
+              <option value="complaint">شكوى</option>
+            </select>
+            <input type="text" id="comp-subject" required placeholder="الموضوع" class="w-full border rounded-xl px-3 py-2 text-xs" />
+            <textarea id="comp-msg" required rows="2" placeholder="التفاصيل..." class="w-full border rounded-xl px-3 py-2 text-xs"></textarea>
+            <button type="submit" class="w-full bg-blue-700 text-white font-bold py-2 rounded-xl text-xs">إرسال للإدارة</button>
+          </form>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- شريط التنقل السفلي -->
+    <nav class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 flex justify-around items-center shadow-lg z-40">
+      <button onclick="switchTab('home')" data-tab="home" class="nav-btn active flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
+        <span class="icon-bg px-3 py-1 rounded-xl text-lg">🏠</span>الرئيسية
+      </button>
+      <button onclick="switchTab('photos')" data-tab="photos" class="nav-btn flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
+        <span class="icon-bg px-3 py-1 rounded-xl text-lg">📸</span>الصور
+      </button>
+      <button onclick="switchTab('reports')" data-tab="reports" class="nav-btn flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
+        <span class="icon-bg px-3 py-1 rounded-xl text-lg">📝</span>التقارير
+      </button>
+      <button onclick="switchTab('pickup')" data-tab="pickup" class="nav-btn flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
+        <span class="icon-bg px-3 py-1 rounded-xl text-lg">🛡️</span>الاستلام
+      </button>
+      <button onclick="switchTab('stars')" data-tab="stars" class="nav-btn flex flex-col items-center gap-0.5 text-[11px] font-bold text-slate-500">
+        <span class="icon-bg px-3 py-1 rounded-xl text-lg">⭐</span>النجوم
+      </button>
+    </nav>
+  </div>
+
+  <!-- نافذة تكبير الصورة -->
+  <div id="photo-lightbox" onclick="this.classList.add('hidden')" class="hidden fixed inset-0 z-50 bg-black/85 flex flex-col items-center justify-center p-4">
+    <img id="lightbox-img" src="" class="max-h-[80vh] max-w-full rounded-2xl shadow-2xl" />
+    <p id="lightbox-caption" class="text-white text-sm font-bold mt-3 text-center"></p>
+  </div>
+
+
+  <!-- نافذة دفع الفاتورة (فودافون كاش / إنستا باي) -->
+  <div id="pay-invoice-modal" class="hidden fixed inset-0 z-50 bg-slate-900/70 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-sm p-5 space-y-3.5 shadow-2xl">
+      <div class="flex justify-between items-center border-b pb-2.5">
+        <h3 class="font-extrabold text-blue-950 text-sm">💳 سداد الفاتورة إلكترونياً</h3>
+        <button onclick="closePayModal()" class="text-slate-400 text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="bg-blue-50 border border-blue-100 rounded-2xl p-3 text-xs space-y-1">
+        <p class="font-extrabold text-blue-900" id="pay-modal-title">فاتورة — 0 ج.م</p>
+        <p class="text-slate-700">📱 <strong>فودافون كاش:</strong> <span id="pay-vf-num" class="font-mono font-bold">01000000000</span>
+          <button type="button" onclick="copyText('pay-vf-num')" class="text-blue-700 underline mr-1">نسخ</button>
+        </p>
+        <p class="text-slate-700">⚡ <strong>إنستا باي (InstaPay):</strong> <span id="pay-ipa-handle" class="font-mono font-bold">pinocchio@instapay</span>
+          <button type="button" onclick="copyText('pay-ipa-handle')" class="text-blue-700 underline mr-1">نسخ</button>
+        </p>
+      </div>
+
+      <form id="submit-payment-proof-form" class="space-y-2.5 text-xs">
+        <input type="hidden" id="pay-inv-id" />
+        <input type="hidden" id="pay-inv-num" />
+        <input type="hidden" id="pay-inv-amount" />
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">وسيلة التحويل</label>
+          <select id="pay-method-sel" class="w-full border rounded-xl px-3 py-2 bg-slate-50 font-bold">
+            <option value="vodafone_cash">فودافون كاش</option>
+            <option value="instapay">إنستا باي (InstaPay)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">رقم العملية / المرجع *</label>
+          <input type="text" id="pay-ref-input" required placeholder="مثال: 98472615" class="w-full border rounded-xl px-3 py-2" />
+        </div>
+        <div>
+          <label class="block font-bold text-slate-600 mb-1">صورة إيصال التحويل (اختياري)</label>
+          <input type="file" id="pay-proof-file" accept="image/*" class="w-full border rounded-xl p-1.5 bg-slate-50" />
+        </div>
+        <button type="submit" id="pay-submit-btn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold py-3 rounded-2xl shadow">
+          إرسال إثبات الدفع للإدارة ✅
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://cwhckasohgksnewqemct.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_VBv6uhS4L8M4H9JPEypgKg_zr8rP3s4';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let myChildren = [];
+    let selectedChild = null;
+    let activeTab = 'home';
+
+    let toastTimer = null;
+    function showToast(msg, isError = false) {
+      const box = document.getElementById('toast-box');
+      const content = document.getElementById('toast-content');
+      document.getElementById('toast-msg').textContent = msg;
+      content.className = `p-3.5 rounded-2xl shadow-xl font-bold text-xs flex justify-between items-center gap-2 ${
+        isError ? 'bg-red-600 text-white' : 'bg-emerald-700 text-white'
+      }`;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(hideToast, 4000);
+    }
+    function hideToast() { document.getElementById('toast-box').classList.add('hidden'); }
+
+    function playParentBeep() {
+      try {
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(880, ctx.currentTime);
+        gain.gain.setValueAtTime(0.08, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(); osc.stop(ctx.currentTime + 0.25);
+      } catch (e) {}
+    }
+
+    async function notifyAdminsFromParent(branchId, title, body) {
+      const { data: admins } = await sb.from('profiles').select('id, role, branch_id').in('role', ['super_admin', 'branch_manager', 'supervisor']);
+      const targets = (admins || []).filter(a => a.role === 'super_admin' || a.branch_id === branchId);
+      if (!targets.length) return;
+      await sb.from('notifications').insert(targets.map(a => ({
+        user_id: a.id, branch_id: branchId || null, type: 'general', title, body
+      })));
+    }
+
+
+    function phoneToEmail(input) {
+      const clean = input.trim().replace(/\s+/g, '');
+      return clean.includes('@') ? clean : `${clean}@pinocchio.local`;
+    }
+
+    function setAuthMode(mode) {
+      const isLogin = mode === 'login';
+      document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+      document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+      document.getElementById('btn-mode-login').className = isLogin ? 'bg-blue-700 text-white py-2.5 rounded-xl transition' : 'text-slate-600 py-2.5 rounded-xl transition';
+      document.getElementById('btn-mode-signup').className = !isLogin ? 'bg-emerald-600 text-white py-2.5 rounded-xl transition' : 'text-slate-600 py-2.5 rounded-xl transition';
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) { currentUser = session.user; await initApp(); }
+      else {
+        document.getElementById('login-screen').classList.remove('hidden');
+        document.getElementById('app-shell').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const identifier = document.getElementById('login-identifier').value.trim();
+      const password = document.getElementById('login-password').value;
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+      const { data, error } = await sb.auth.signInWithPassword({ email: phoneToEmail(identifier), password });
+      if (error) { errBox.textContent = 'رقم الهاتف أو كلمة المرور غير صحيحة.'; errBox.classList.remove('hidden'); return; }
+      currentUser = data.user;
+      await initApp();
+    });
+
+    document.getElementById('signup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fullName = document.getElementById('signup-name').value.trim();
+      const phone = document.getElementById('signup-phone').value.trim().replace(/\s+/g, '');
+      const password = document.getElementById('signup-password').value;
+      const errBox = document.getElementById('signup-error');
+      const btn = document.getElementById('signup-btn');
+      errBox.classList.add('hidden');
+      btn.disabled = true; btn.textContent = 'جاري التحقق من الرقم...';
+
+      const { data: exists, error: chkErr } = await sb.rpc('check_parent_phone_exists', { p_phone: phone });
+      if (chkErr || !exists) {
+        btn.disabled = false; btn.textContent = 'تفعيل الحساب وربط الطفل';
+        errBox.textContent = 'هذا الرقم غير مسجل في إدارة الأكاديمية. يرجى التواصل مع الإدارة لتسجيل رقمك في ملف الطفل أولاً.';
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      const { data, error } = await sb.auth.signUp({
+        email: phoneToEmail(phone), password,
+        options: { data: { full_name: fullName, phone, role: 'parent' } }
+      });
+      btn.disabled = false; btn.textContent = 'تفعيل الحساب وربط الطفل';
+      if (error) { errBox.textContent = 'تعذر إنشاء الحساب: ' + error.message; errBox.classList.remove('hidden'); return; }
+
+      currentUser = data.user;
+      await sb.rpc('link_parent_by_phone', { p_phone: phone });
+      showToast('تم تفعيل حسابك وربط طفلك بنجاح ✅');
+      await initApp();
+    });
+
+    async function logout() { await sb.auth.signOut(); location.reload(); }
+
+    async function initApp() {
+      document.getElementById('login-screen').classList.add('hidden');
+      document.getElementById('app-shell').classList.remove('hidden');
+
+      const { data: prof } = await sb.from('profiles').select('full_name, phone').eq('id', currentUser.id).single();
+      document.getElementById('parent-name').textContent = prof?.full_name || currentUser.email;
+      if (prof?.phone) await sb.rpc('link_parent_by_phone', { p_phone: prof.phone });
+
+      const { data: kids } = await sb.from('children')
+        .select('*, branches(name_ar), classrooms(name_ar)')
+        .eq('parent_id', currentUser.id).eq('is_active', true);
+
+      myChildren = kids || [];
+      const sel = document.getElementById('child-selector');
+      if (myChildren.length === 0) {
+        sel.innerHTML = '<option value="" class="text-slate-800">لا يوجد أطفال مسجلون</option>';
+        document.getElementById('no-child-msg').classList.remove('hidden');
+        document.getElementById('child-summary-card').classList.add('hidden');
+      } else {
+        sel.innerHTML = myChildren.map(c => `<option value="${c.id}" class="text-slate-800">${c.full_name}</option>`).join('');
+        selectedChild = myChildren[0];
+        document.getElementById('no-child-msg').classList.add('hidden');
+        document.getElementById('child-summary-card').classList.remove('hidden');
+      }
+
+      loadUnreadNotifCount();
+      startParentRealtime();
+      switchTab('home');
+    }
+
+    function onChildChange() {
+      const id = document.getElementById('child-selector').value;
+      selectedChild = myChildren.find(c => c.id === id) || null;
+      refreshActiveTab();
+    }
+
+    function switchTab(tab) {
+      activeTab = tab;
+      document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+      document.getElementById(`tab-${tab}`).classList.remove('hidden');
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      refreshActiveTab();
+    }
+
+    function refreshActiveTab() {
+      if (activeTab === 'home') loadHome();
+      if (activeTab === 'photos') loadParentPhotos();
+      if (activeTab === 'reports') loadReportsAndAtt();
+      if (activeTab === 'pickup') loadPickupTab();
+      if (activeTab === 'invoices') loadInvoices();
+      if (activeTab === 'stars') loadStarsTab();
+      if (activeTab === 'notifications') loadNotificationsTab();
+    }
+
+    function openLightbox(url, caption) {
+      document.getElementById('lightbox-img').src = url;
+      document.getElementById('lightbox-caption').textContent = caption || '';
+      document.getElementById('photo-lightbox').classList.remove('hidden');
+    }
+
+    async function loadHome() {
+      if (!selectedChild) return;
+      document.getElementById('home-child-name').textContent = selectedChild.full_name;
+      document.getElementById('home-child-branch').textContent = `${selectedChild.branches?.name_ar || ''} • ${selectedChild.classrooms?.name_ar || 'بدون فصل'}`;
+      document.getElementById('home-child-code').textContent = selectedChild.student_code;
+      document.getElementById('home-stars').textContent = `⭐ ${selectedChild.stars_balance || 0}`;
+      document.getElementById('home-sub-status').textContent = selectedChild.subscription_status === 'active' ? 'نشط ✅' : selectedChild.subscription_status;
+      document.getElementById('home-photo-consent').checked = !!selectedChild.photo_consent;
+
+      const today = new Date().toISOString().split('T')[0];
+      const [attRes, photoRes] = await Promise.all([
+        sb.from('student_attendance').select('status').eq('child_id', selectedChild.id).eq('attendance_date', today).maybeSingle(),
+        sb.from('activity_photos').select('*').eq('child_id', selectedChild.id).order('created_at', { ascending: false }).limit(4)
+      ]);
+      document.getElementById('home-today-att').textContent = attRes.data ? (attRes.data.status === 'present' ? 'حاضر ✅' : 'غائب ❌') : 'لم يُسجل';
+
+      const photos = photoRes.data || [];
+      document.getElementById('home-photos-preview').innerHTML = photos.length
+        ? photos.map(p => `
+            <div onclick="openLightbox('${p.photo_url.replace(/'/g, "\\'")}', '${(p.caption || '').replace(/'/g, "\\'")}')" class="cursor-pointer rounded-2xl overflow-hidden border border-slate-100 shadow-sm">
+              <img src="${p.photo_url}" class="w-full h-28 object-cover" />
+              <p class="p-1.5 text-[11px] font-bold text-slate-700 truncate">${p.caption || 'نشاط يومي'}</p>
+            </div>`).join('')
+        : '<p class="col-span-2 text-center text-xs text-slate-400 py-3">لا توجد صور مرفوعة للطفل بعد</p>';
+    }
+
+    async function loadParentPhotos() {
+      if (!selectedChild) return;
+      const { data } = await sb.from('activity_photos')
+        .select('*').eq('child_id', selectedChild.id).order('created_at', { ascending: false }).limit(30);
+      const photos = data || [];
+      document.getElementById('parent-photos-grid').innerHTML = photos.length
+        ? photos.map(p => `
+            <div onclick="openLightbox('${p.photo_url.replace(/'/g, "\\'")}', '${(p.caption || '').replace(/'/g, "\\'")}')" class="cursor-pointer bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-100">
+              <img src="${p.photo_url}" class="w-full h-36 object-cover" />
+              <div class="p-2 text-[11px]">
+                <p class="font-bold text-slate-800 truncate">${p.caption || 'صورة نشاط'}</p>
+                <p class="text-[10px] text-slate-400">${new Date(p.created_at).toLocaleDateString('ar-EG')}</p>
+              </div>
+            </div>`).join('')
+        : '<p class="col-span-2 text-center text-xs text-slate-400 bg-white p-6 rounded-2xl">لا توجد صور مرفوعة للطفل حتى الآن 📸</p>';
+    }
+
+    async function togglePhotoConsent() {
+      if (!selectedChild) return;
+      const val = document.getElementById('home-photo-consent').checked;
+      const { error } = await sb.from('children').update({ photo_consent: val, photo_consent_date: new Date().toISOString() }).eq('id', selectedChild.id);
+      if (error) return showToast(error.message, true);
+      selectedChild.photo_consent = val;
+      showToast(val ? 'تمت الموافقة على نشر الصور' : 'تم إلغاء الموافقة على نشر الصور');
+    }
+
+    async function loadReportsAndAtt() {
+      if (!selectedChild) return;
+      const [rRes, aRes, sRes] = await Promise.all([
+        sb.from('daily_reports').select('*').eq('child_id', selectedChild.id).order('report_date', { ascending: false }).limit(10),
+        sb.from('student_attendance').select('*').eq('child_id', selectedChild.id).order('attendance_date', { ascending: false }).limit(15),
+        sb.from('weekly_schedules').select('*').eq('branch_id', selectedChild.branch_id).order('created_at', { ascending: false })
+      ]);
+      const moodMap = { happy: 'سعيد 😊', energetic: 'نشيط ⚡', calm: 'هادئ 😌', tired: 'متعب 😴', crying: 'باكي 😢' };
+      const eatMap = { all: 'أكل الكل', half: 'النصف', little: 'قليل', none: 'لم يأكل' };
+
+      const reps = rRes.data || [];
+      document.getElementById('reports-list').innerHTML = reps.length
+        ? reps.map(r => `
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2 text-xs">
+              <div class="flex justify-between font-extrabold text-blue-900">
+                <span>📅 ${r.report_date}</span>
+                <span>${moodMap[r.mood] || r.mood || '-'}</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 bg-slate-50 p-2.5 rounded-xl">
+                <span>🍳 الإفطار: <strong>${eatMap[r.breakfast_status] || '-'}</strong></span>
+                <span>🍲 الغداء: <strong>${eatMap[r.lunch_status] || '-'}</strong></span>
+                <span>😴 القيلولة: <strong>${r.nap_duration_minutes || 0} دقيقة</strong></span>
+              </div>
+              <p><strong>🎨 الأنشطة:</strong> ${r.activities_summary || '-'}</p>
+              <p class="text-slate-600"><strong>💬 ملاحظات المعلمة:</strong> ${r.teacher_notes || '-'}</p>
+            </div>`).join('')
+        : '<p class="text-center text-xs text-slate-400 bg-white p-4 rounded-2xl">لا توجد تقارير يومية بعد</p>';
+
+      const scheds = sRes.data || [];
+      document.getElementById('parent-schedule-list').innerHTML = scheds.length
+        ? scheds.map(s => `
+            <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 space-y-1">
+              <p class="font-extrabold text-blue-900">${s.day_of_week}</p>
+              <p>🍽️ <strong>الوجبات:</strong> ${s.meal_menu}</p>
+              <p>🎨 <strong>الأنشطة:</strong> ${s.activities}</p>
+            </div>`).join('')
+        : '<p class="text-center text-xs text-slate-400 bg-white p-3 rounded-2xl">لا يوجد جدول أسبوعي منشور حالياً</p>';
+
+      const atts = aRes.data || [];
+      document.getElementById('attendance-list').innerHTML = atts.length
+        ? atts.map(a => `
+            <div class="flex justify-between items-center border-b border-slate-50 pb-2">
+              <span class="font-bold text-xs">${a.attendance_date}</span>
+              <span class="text-xs font-extrabold ${a.status === 'present' ? 'text-emerald-700' : 'text-red-600'}">
+                ${a.status === 'present' ? 'حاضر ✅' : 'غائب ❌'}
+              </span>
+            </div>`).join('')
+        : '<p class="text-center text-xs text-slate-400">لا يوجد سجل حضور بعد</p>';
+    }
+
+    async function loadPickupTab() {
+      if (!selectedChild) return;
+      const { data } = await sb.from('authorized_pickups').select('*').eq('child_id', selectedChild.id).eq('is_active', true);
+      const sel = document.getElementById('pickup-person-select');
+      sel.innerHTML = (data && data.length)
+        ? data.map(p => `<option value="${p.id}">${p.full_name} (${p.relationship}) - ${p.phone}</option>`).join('')
+        : '<option value="">أضف شخصاً مصرحاً له أولاً من الأسفل</option>';
+    }
+
+    document.getElementById('add-auth-pickup-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!selectedChild) return;
+      const { error } = await sb.from('authorized_pickups').insert({
+        child_id: selectedChild.id, full_name: document.getElementById('auth-name').value.trim(),
+        relationship: document.getElementById('auth-rel').value.trim(),
+        phone: document.getElementById('auth-phone').value.trim(), added_by: currentUser.id
+      });
+      if (error) return showToast(error.message, true);
+      showToast('تم إضافة الشخص المصرح له بنجاح ✅'); e.target.reset(); loadPickupTab();
+    });
+
+    async function generatePickupPass() {
+      if (!selectedChild) return;
+      const authPersonId = document.getElementById('pickup-person-select').value;
+      if (!authPersonId) return showToast('يرجى إضافة واختيار شخص مصرح له أولاً', true);
+      const otp = Math.floor(100000 + Math.random() * 900000).toString();
+      const expiresAt = new Date(Date.now() + 30 * 60 * 1000).toISOString();
+      const { data, error } = await sb.from('pickup_passes').insert({
+        child_id: selectedChild.id, branch_id: selectedChild.branch_id, authorized_person_id: authPersonId,
+        requested_by: currentUser.id, otp_code: otp, expires_at: expiresAt, status: 'active'
+      }).select().single();
+      if (error) return showToast(error.message, true);
+      document.getElementById('active-pass-box').classList.remove('hidden');
+      document.getElementById('parent-otp-code').textContent = data.otp_code;
+      document.getElementById('parent-otp-exp').textContent = `صالح حتى: ${new Date(data.expires_at).toLocaleTimeString('ar-EG')}`;
+      const qrBox = document.getElementById('parent-qr-box'); qrBox.innerHTML = '';
+      new QRCode(qrBox, { text: data.qr_token, width: 140, height: 140 });
+      await notifyAdminsFromParent(selectedChild.branch_id, '🛡️ طلب استلام آمن جديد', `تم إصدار كود استلام للطفل ${selectedChild.full_name} — كود OTP: ${data.otp_code}`);
+      showToast('تم إصدار كود الاستلام الآمن وإشعار الإدارة 🛡️');
+    }
+
+    function copyText(elId) {
+      const txt = document.getElementById(elId)?.textContent || '';
+      if (navigator.clipboard) navigator.clipboard.writeText(txt);
+      showToast('تم النسخ: ' + txt);
+    }
+
+    function openPayModal(invId, invNum, amount) {
+      document.getElementById('pay-inv-id').value = invId;
+      document.getElementById('pay-inv-num').value = invNum;
+      document.getElementById('pay-inv-amount').value = amount;
+      document.getElementById('pay-modal-title').textContent = `فاتورة ${invNum} — ${Number(amount).toLocaleString()} ج.م`;
+      document.getElementById('pay-ref-input').value = '';
+      document.getElementById('pay-proof-file').value = '';
+      document.getElementById('pay-invoice-modal').classList.remove('hidden');
+    }
+
+    function closePayModal() {
+      document.getElementById('pay-invoice-modal').classList.add('hidden');
+    }
+
+    async function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error || new Error('تعذر قراءة الملف'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById('submit-payment-proof-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('pay-submit-btn');
+      const originalText = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'جاري الإرسال...';
+
+      try {
+        const invId = document.getElementById('pay-inv-id').value;
+        const invNum = document.getElementById('pay-inv-num').value;
+        const amount = document.getElementById('pay-inv-amount').value;
+        const method = document.getElementById('pay-method-sel').value;
+        const ref = document.getElementById('pay-ref-input').value.trim();
+        const file = document.getElementById('pay-proof-file').files[0];
+
+        let proofUrl = null;
+        let uploadFailed = false;
+
+        if (file) {
+          const safeName = file.name.replace(/[^\w.-]+/g, '_');
+          const branchFolder = selectedChild?.branch_id || 'general';
+          const path = `${branchFolder}/${invId}_${Date.now()}_${safeName}`;
+
+          const { error: upErr } = await sb.storage
+            .from('payment-receipts')
+            .upload(path, file, { cacheControl: '3600', upsert: false });
+
+          if (!upErr) {
+            proofUrl = sb.storage.from('payment-receipts').getPublicUrl(path).data.publicUrl;
+          } else {
+            uploadFailed = true;
+            console.warn('Receipt upload fallback:', upErr.message);
+            if (file.size <= 350 * 1024) {
+              try {
+                proofUrl = await fileToDataUrl(file);
+              } catch (_) {
+                proofUrl = null;
+              }
+            }
+          }
+        }
+
+        const updatePayload = {
+          status: 'pending_verification',
+          payment_method: method,
+          payment_reference: ref,
+          payment_submitted_at: new Date().toISOString()
+        };
+        if (proofUrl) {
+          updatePayload.payment_proof_url = proofUrl;
+        }
+
+        const { error: invErr } = await sb
+          .from('invoices')
+          .update(updatePayload)
+          .eq('id', invId);
+
+        if (invErr) {
+          showToast('تعذر تحديث حالة الفاتورة: ' + invErr.message, true);
+          return;
+        }
+
+        const methodLabel = method === 'vodafone_cash' ? 'فودافون كاش' : 'إنستا باي';
+        const receiptNote = proofUrl
+          ? (uploadFailed ? ' (إيصال مضمّن احتياطياً)' : ' (تم رفع الإيصال)')
+          : ' (بدون صورة إيصال — راجع المرجع)';
+
+        await notifyAdminsFromParent(
+          selectedChild?.branch_id,
+          '💳 إثبات دفع فاتورة بانتظار المراجعة',
+          `أرسل ولي أمر ${selectedChild?.full_name || ''} إثبات دفع للفاتورة ${invNum} (${Number(amount).toLocaleString()} ج.م) عبر ${methodLabel} — مرجع: ${ref}${receiptNote}`
+        );
+
+        closePayModal();
+        showToast(
+          uploadFailed
+            ? 'تم إرسال المرجع والإشعار للإدارة (تعذر رفع الصورة مؤقتاً) ✅'
+            : 'تم إرسال إثبات الدفع للإدارة وسيتم اعتماده قريباً ✅'
+        );
+        await loadInvoices();
+      } catch (err) {
+        showToast('حدث خطأ غير متوقع: ' + (err?.message || err), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = originalText;
+      }
+    });
+
+    async function loadInvoices() {
+      if (!selectedChild) return;
+      const { data } = await sb.from('invoices').select('*').eq('child_id', selectedChild.id).order('due_date', { ascending: false });
+      const list = data || [];
+      document.getElementById('invoices-list').innerHTML = list.length
+        ? list.map(i => {
+            const isPaid = i.status === 'paid';
+            const isPending = i.status === 'pending_verification';
+            const badgeCls = isPaid ? 'bg-emerald-100 text-emerald-800' : (isPending ? 'bg-amber-100 text-amber-800' : 'bg-red-100 text-red-700');
+            const badgeTxt = isPaid ? 'مدفوعة ✅' : (isPending ? 'بانتظار المراجعة ⏳' : 'غير مدفوعة');
+            return `
+              <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+                <div class="flex justify-between items-center">
+                  <div><p class="font-extrabold text-sm text-slate-800">${i.description || i.category}</p><p class="text-[11px] text-slate-400">رقم: ${i.invoice_number} • استحقاق: ${i.due_date}</p></div>
+                  <div class="text-left"><p class="font-extrabold text-blue-900 text-base">${Number(i.total_amount).toLocaleString()} ج.م</p><span class="text-[11px] font-bold px-2 py-0.5 rounded-lg ${badgeCls}">${badgeTxt}</span></div>
+                </div>
+                ${!isPaid ? `<button onclick="openPayModal('${i.id}','${i.invoice_number}',${i.total_amount})" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2 rounded-xl text-xs">${isPending ? 'تحديث إثبات الدفع' : '💳 دفع (فودافون كاش / إنستا باي)'}</button>` : ''}
+              </div>`;
+          }).join('')
+        : '<p class="text-center text-xs text-slate-400 bg-white p-4 rounded-2xl">لا توجد فواتير مسجلة</p>';
+    }
+
+    async function loadStarsTab() {
+      if (!selectedChild) return;
+      document.getElementById('stars-big-balance').textContent = `⭐ ${selectedChild.stars_balance || 0}`;
+      const [cRes, hRes] = await Promise.all([
+        sb.from('rewards_catalog').select('*').eq('is_active', true).order('stars_cost'),
+        sb.from('star_transactions').select('*').eq('child_id', selectedChild.id).order('created_at', { ascending: false }).limit(15)
+      ]);
+      document.getElementById('rewards-catalog-list').innerHTML = (cRes.data || []).map(r => `
+        <div class="flex justify-between items-center bg-amber-50/60 p-3 rounded-xl">
+          <div><p class="font-bold text-xs text-slate-800">${r.title_ar}</p><p class="text-[11px] text-slate-500">${r.description || ''}</p></div>
+          <span class="font-extrabold text-amber-600 text-xs shrink-0">⭐ ${r.stars_cost}</span>
+        </div>`).join('');
+      document.getElementById('stars-history-list').innerHTML = (hRes.data || []).length
+        ? hRes.data.map(h => `<div class="flex justify-between border-b border-slate-50 pb-1.5"><span>${h.reason}</span><span class="font-extrabold ${h.points > 0 ? 'text-emerald-700' : 'text-red-600'}">${h.points > 0 ? '+' : ''}${h.points} ⭐</span></div>`).join('')
+        : '<p class="text-slate-400 text-center">لا توجد حركات نجوم بعد</p>';
+    }
+
+    async function loadUnreadNotifCount() {
+      const { count } = await sb.from('notifications').select('id', { count: 'exact', head: true }).eq('user_id', currentUser.id).eq('is_read', false);
+      const badge = document.getElementById('notif-badge');
+      if (count > 0) { badge.textContent = count; badge.classList.remove('hidden'); }
+      else { badge.classList.add('hidden'); }
+    }
+
+    async function loadNotificationsTab() {
+      const { data } = await sb.from('notifications').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false }).limit(20);
+      document.getElementById('notifications-list').innerHTML = (data || []).length
+        ? data.map(n => `<div class="p-3 rounded-xl ${n.is_read ? 'bg-slate-50' : 'bg-blue-50 border border-blue-100'}"><p class="font-extrabold text-slate-800">${n.title}</p><p class="text-slate-600 mt-0.5">${n.body}</p></div>`).join('')
+        : '<p class="text-slate-400 text-center">لا توجد إشعارات</p>';
+      await sb.from('notifications').update({ is_read: true }).eq('user_id', currentUser.id).eq('is_read', false);
+      loadUnreadNotifCount();
+    }
+
+    document.getElementById('review-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (!selectedChild) return;
+      const { error } = await sb.from('reviews').insert({
+        branch_id: selectedChild.branch_id, parent_id: currentUser.id,
+        rating: Number(document.getElementById('rev-rating').value), comment: document.getElementById('rev-comment').value.trim()
+      });
+      if (error) return showToast(error.message, true);
+      showToast('شكراً لتقييمك! ⭐'); e.target.reset();
+    });
+
+    document.getElementById('complaint-form').addEventListener('submit', async (e) => {
+      e.preventDefault(); if (!selectedChild) return;
+      const { error } = await sb.from('complaints_suggestions').insert({
+        branch_id: selectedChild.branch_id, parent_id: currentUser.id,
+        type: document.getElementById('comp-type').value,
+        subject: document.getElementById('comp-subject').value.trim(), message: document.getElementById('comp-msg').value.trim()
+      });
+      if (error) return showToast(error.message, true);
+      await notifyAdminsFromParent(selectedChild.branch_id, '📩 رسالة جديدة من ولي أمر', `${document.getElementById('comp-subject').value.trim()} (${selectedChild.full_name})`);
+      showToast('تم إرسال رسالتك وإشعار الإدارة بنجاح 📩'); e.target.reset();
+    });
+
+    // ==================== التحديث اللحظي لولي الأمر (Realtime) ====================
+    let parentRtStarted = false;
+    function startParentRealtime() {
+      if (parentRtStarted) return;
+      parentRtStarted = true;
+      sb.channel('parent-live-updates')
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'activity_photos' }, (payload) => {
+          if (selectedChild && payload.new?.child_id === selectedChild.id) {
+            showToast('📸 تم رفع صورة نشاط جديدة لطفلك!');
+            if (activeTab === 'home') loadHome();
+            if (activeTab === 'photos') loadParentPhotos();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'daily_reports' }, (payload) => {
+          if (selectedChild && payload.new?.child_id === selectedChild.id) {
+            showToast('📝 تم تحديث التقرير اليومي لطفلك!');
+            if (activeTab === 'reports') loadReportsAndAtt();
+          }
+        })
+        .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'notifications' }, (payload) => {
+          if (payload.new?.user_id === currentUser.id) {
+            playParentBeep();
+            showToast(`🔔 ${payload.new.title}`);
+            loadUnreadNotifCount();
+            if (activeTab === 'notifications') loadNotificationsTab();
+          }
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'invoices' }, (payload) => {
+          const kidId = payload.new?.child_id || payload.old?.child_id;
+          if (selectedChild && kidId === selectedChild.id) {
+            playParentBeep();
+            if (payload.eventType === 'UPDATE' && payload.new?.status === 'paid') {
+              showToast(`✅ تم تأكيد دفع الفاتورة ${payload.new.invoice_number || ''}`);
+            }
+            if (activeTab === 'invoices') loadInvoices();
+          }
+        })
+        .subscribe();
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>

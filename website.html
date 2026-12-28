@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pinocchio Academy | بينوكيو أكاديمي — الحجز والتعريف بالأكاديمية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Cairo', sans-serif; scroll-behavior: smooth; }
+    .hero-bg { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 55%, #312e81 100%); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800">
+
+  <!-- ==================== شريط التنقل ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-100 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 bg-amber-400 text-slate-900 rounded-2xl flex items-center justify-center font-black text-xl shadow">P</div>
+        <div>
+          <h1 class="font-black text-blue-950 text-base leading-tight">Pinocchio Academy</h1>
+          <p class="text-[11px] text-slate-500 font-bold">بينوكيو أكاديمي</p>
+        </div>
+      </div>
+
+      <nav class="hidden md:flex items-center gap-5 text-xs font-bold text-slate-700">
+        <a href="#about" class="hover:text-blue-800 transition">عن الأكاديمية</a>
+        <a href="#programs" class="hover:text-blue-800 transition">البرامج</a>
+        <a href="#branches" class="hover:text-blue-800 transition">الفروع</a>
+        <a href="#reviews" class="hover:text-blue-800 transition">التقييمات</a>
+        <a href="#booking" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-xl transition">احجز لطفلك</a>
+      </nav>
+
+      <div class="flex items-center gap-2 text-xs font-bold">
+        <a href="parent.html" class="bg-blue-50 text-blue-900 hover:bg-blue-100 px-3 py-2 rounded-xl transition">تطبيق ولي الأمر</a>
+        <a href="index.html" class="hidden sm:inline-block bg-slate-100 text-slate-700 hover:bg-slate-200 px-3 py-2 rounded-xl transition">الإدارة</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== Hero ==================== -->
+  <section class="hero-bg text-white py-16 md:py-24 px-4">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
+      <div class="space-y-5">
+        <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-extrabold px-3.5 py-1.5 rounded-full">
+          ✨ بيئة تعليمية آمنة بدون شاشات (Screen-Free)
+        </span>
+        <h2 class="text-3xl md:text-5xl font-black leading-tight">
+          رحلة طفلك الأولى للتعلم بمتعة وأمان
+        </h2>
+        <p class="text-blue-100 text-sm md:text-base leading-relaxed">
+          في <strong>بينوكيو أكاديمي (Pinocchio Academy)</strong> نعتمد على التعلم باللعب (Play-Based Learning) لتنمية مهارات الطفل الحركية والاجتماعية والفكرية، مع متابعة لحظية لولي الأمر عبر التطبيق.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#booking" class="bg-amber-400 hover:bg-amber-300 text-slate-900 font-black px-6 py-3 rounded-2xl shadow-lg transition text-sm">
+            📝 احجز مكان طفلك الآن
+          </a>
+          <a href="#branches" class="bg-white/10 hover:bg-white/20 text-white border border-white/20 font-bold px-6 py-3 rounded-2xl transition text-sm">
+            📍 فروع فيصل
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur border border-white/15 rounded-3xl p-6 space-y-4">
+        <h3 class="font-extrabold text-amber-300 text-base">لماذا يختارنا أولياء الأمور؟</h3>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/10 p-3.5 rounded-2xl">
+            <p class="text-2xl mb-1">🛡️</p>
+            <p class="font-extrabold">استلام آمن QR / OTP</p>
+            <p class="text-blue-100 mt-0.5">لا يُسلّم الطفل إلا بكود مؤقت</p>
+          </div>
+          <div class="bg-white/10 p-3.5 rounded-2xl">
+            <p class="text-2xl mb-1">📝</p>
+            <p class="font-extrabold">تقرير يومي مباشر</p>
+            <p class="text-blue-100 mt-0.5">الأكل والمزاج والقيلولة والصور</p>
+          </div>
+          <div class="bg-white/10 p-3.5 rounded-2xl">
+            <p class="text-2xl mb-1">⭐</p>
+            <p class="font-extrabold">نظام Pinocchio Stars</p>
+            <p class="text-blue-100 mt-0.5">تشجيع السلوك الإيجابي بالهدايا</p>
+          </div>
+          <div class="bg-white/10 p-3.5 rounded-2xl">
+            <p class="text-2xl mb-1">🎂</p>
+            <p class="font-extrabold">احتفالات أعياد الميلاد</p>
+            <p class="text-blue-100 mt-0.5">وتهنئة تلقائية للأم في التطبيق</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== عن المؤسسة ==================== -->
+  <section id="about" class="py-16 px-4 max-w-6xl mx-auto">
+    <div class="bg-white rounded-3xl p-6 md:p-10 shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+      <div class="text-center">
+        <div class="w-28 h-28 bg-blue-100 text-blue-900 rounded-3xl flex items-center justify-center text-5xl mx-auto shadow-inner">👩‍🏫</div>
+        <h3 class="font-black text-blue-950 text-lg mt-4">أ. دينا أحمد</h3>
+        <p class="text-xs text-amber-600 font-extrabold">مؤسسة ومديرة Pinocchio Academy</p>
+      </div>
+      <div class="md:col-span-2 space-y-3 text-sm leading-relaxed text-slate-600">
+        <h4 class="text-xl font-black text-slate-900">منهجية علمية خالية من الشاشات</h4>
+        <p>
+          أسست <strong>أ. دينا أحمد</strong> بينوكيو أكاديمي بخبرة واسعة ودبلومات متخصصة في التربية الحديثة وتنمية مهارات الطفولة المبكرة، لتقديم بيئة دافئة وآمنة تساعد كل طفل على اكتشاف قدراته بالتعلم القائم على اللعب والتفاعل المباشر بعيداً عن الشاشات.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== البرامج ==================== -->
+  <section id="programs" class="py-12 px-4 bg-slate-100/70">
+    <div class="max-w-6xl mx-auto space-y-8">
+      <div class="text-center">
+        <h3 class="text-2xl font-black text-blue-950">برامجنا التعليمية والأنشطة</h3>
+        <p class="text-sm text-slate-500 mt-1">مصممة لتناسب كل مرحلة عمرية</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-2">
+          <span class="text-3xl">🎨</span>
+          <h4 class="font-extrabold text-blue-950">حضانة كاملة (Full Day)</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">أنشطة يومية متكاملة، مونتيسوري، تأسيس لغات، قرآن كريم، ووجبات صحية منظمة.</p>
+        </div>
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-2">
+          <span class="text-3xl">🧩</span>
+          <h4 class="font-extrabold text-blue-950">تنمية المهارات واللعب</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">ألعاب حركية وحسية لتطوير التركيز والمهارات الاجتماعية بدون شاشات تماماً.</p>
+        </div>
+        <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-2">
+          <span class="text-3xl">📚</span>
+          <h4 class="font-extrabold text-blue-950">تأسيس ما قبل المدرسة</h4>
+          <p class="text-xs text-slate-500 leading-relaxed">تأسيس عربي، إنجليزي، وماث بأسلوب تفاعلي محبب يجهّز الطفل للمقابلات المدرسية.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== الفروع ==================== -->
+  <section id="branches" class="py-16 px-4 max-w-6xl mx-auto space-y-8">
+    <div class="text-center">
+      <h3 class="text-2xl font-black text-blue-950">فروعنا في فيصل</h3>
+      <p class="text-sm text-slate-500 mt-1">اختر الفرع الأقرب إليك عند الحجز</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-2">
+        <span class="inline-block bg-blue-100 text-blue-900 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">فرع 1</span>
+        <h4 class="font-extrabold text-lg text-slate-900">فرع شارع بدوي سلطان — فيصل</h4>
+        <p class="text-xs text-slate-500">بيئة مجهزة بالكامل وفصول مقسمة حسب الأعمار.</p>
+      </div>
+      <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-100 space-y-2">
+        <span class="inline-block bg-amber-100 text-amber-800 text-[11px] font-extrabold px-2.5 py-1 rounded-lg">فرع 2</span>
+        <h4 class="font-extrabold text-lg text-slate-900">فرع برج الهدى — فيصل</h4>
+        <p class="text-xs text-slate-500">موقع مميز وسهل الوصول مع نفس جودة الإشراف والأنشطة.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== الحجز الإلكتروني (مع التحقق الفوري من الرقم والاسم) ==================== -->
+  <section id="booking" class="py-16 px-4 bg-blue-950 text-white">
+    <div class="max-w-3xl mx-auto space-y-6">
+      <div class="text-center space-y-2">
+        <h3 class="text-2xl md:text-3xl font-black">📝 احجز مكان طفلك الآن</h3>
+        <p class="text-blue-200 text-xs md:text-sm">
+          لو لديك ابن آخر مسجل لدينا، اكتب نفس <strong>اسم ولي الأمر</strong> و<strong>رقم الهاتف</strong> ليتم ربطه تلقائياً بحسابك.
+        </p>
+      </div>
+
+      <form id="booking-form" class="bg-white text-slate-800 rounded-3xl p-6 md:p-8 shadow-2xl space-y-4">
+        <div id="bk-alert" class="hidden p-3.5 rounded-2xl text-xs font-extrabold"></div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم ولي الأمر بالكامل *</label>
+            <input type="text" id="bk-parent-name" required placeholder="مثال: هاني محمد"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">رقم الهاتف *</label>
+            <input type="tel" id="bk-parent-phone" required placeholder="010xxxxxxxx"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">اسم الطفل *</label>
+            <input type="text" id="bk-child-name" required placeholder="اسم الطفل"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">عمر الطفل</label>
+            <input type="text" id="bk-child-age" placeholder="مثال: 3 سنوات"
+              class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-700" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">الفرع المطلوب *</label>
+            <select id="bk-branch" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-700">
+              <option value="">جاري تحميل الفروع...</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">الخدمة المطلوبة *</label>
+            <select id="bk-service" required class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-2xl outline-none focus:ring-2 focus:ring-blue-700">
+              <option value="اشتراك حضانة كامل">اشتراك حضانة كامل</option>
+              <option value="كورس / تنمية مهارات">كورس / تنمية مهارات</option>
+              <option value="تأسيس ما قبل المدرسة">تأسيس ما قبل المدرسة</option>
+              <option value="استضافة بالساعة">استضافة بالساعة</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="bk-submit-btn"
+          class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-black py-3.5 rounded-2xl shadow-lg transition text-sm">
+          إرسال طلب الحجز الآن ✅
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== التقييمات ==================== -->
+  <section id="reviews" class="py-16 px-4 max-w-6xl mx-auto space-y-8">
+    <div class="text-center">
+      <h3 class="text-2xl font-black text-blue-950">آراء وتقييمات أولياء الأمور</h3>
+      <p class="text-sm text-slate-500 mt-1">تقييمات حقيقية من أهالي أطفالنا</p>
+    </div>
+    <div id="public-reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <p class="col-span-3 text-center text-xs text-slate-400">جاري تحميل التقييمات...</p>
+    </div>
+  </section>
+
+  <!-- ==================== الفوتر ==================== -->
+  <footer class="bg-slate-900 text-slate-400 py-8 px-4 text-center text-xs space-y-2">
+    <p class="font-extrabold text-white text-sm">Pinocchio Academy — بينوكيو أكاديمي</p>
+    <p>فروع فيصل: شارع بدوي سلطان • برج الهدى</p>
+    <p>© 2026 جميع الحقوق محفوظة لـ Pinocchio Academy</p>
+  </footer>
+
+  <script>
+    const SUPABASE_URL = 'https://cwhckasohgksnewqemct.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_VBv6uhS4L8M4H9JPEypgKg_zr8rP3s4';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    function showBkAlert(msg, isError = false) {
+      const box = document.getElementById('bk-alert');
+      box.textContent = msg;
+      box.className = `p-3.5 rounded-2xl text-xs font-extrabold ${
+        isError ? 'bg-red-100 text-red-700 border border-red-200' : 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+      }`;
+      box.classList.remove('hidden');
+    }
+
+    async function loadBranches() {
+      const sel = document.getElementById('bk-branch');
+      const { data, error } = await sb.from('branches').select('id, name_ar').eq('is_active', true).order('code');
+      if (error || !data?.length) {
+        sel.innerHTML = '<option value="">اختر الفرع</option>';
+        return;
+      }
+      sel.innerHTML = data.map(b => `<option value="${b.id}">${b.name_ar}</option>`).join('');
+    }
+
+    async function loadPublicReviews() {
+      const grid = document.getElementById('public-reviews-grid');
+      const { data } = await sb.from('reviews').select('rating, comment, created_at').eq('is_published', true).order('created_at', { ascending: false }).limit(6);
+      if (!data?.length) {
+        grid.innerHTML = '<p class="col-span-3 text-center text-xs text-slate-400">لا توجد تقييمات منشورة حالياً</p>';
+        return;
+      }
+      grid.innerHTML = data.map(r => `
+        <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-100 space-y-2">
+          <p class="text-amber-500 text-sm">${'⭐'.repeat(r.rating || 5)}</p>
+          <p class="text-xs text-slate-600 leading-relaxed">${r.comment || 'تجربة ممتازة مع الأكاديمية!'}</p>
+          <p class="text-[10px] text-slate-400">${new Date(r.created_at).toLocaleDateString('ar-EG')}</p>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('bk-submit-btn');
+      const origTxt = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = 'جاري التحقق من البيانات...';
+      document.getElementById('bk-alert').classList.add('hidden');
+
+      try {
+        const parentName = document.getElementById('bk-parent-name').value.trim();
+        const parentPhone = document.getElementById('bk-parent-phone').value.trim().replace(/\D/g, '');
+        const childName = document.getElementById('bk-child-name').value.trim();
+        const childAge = document.getElementById('bk-child-age').value.trim();
+        const branchId = document.getElementById('bk-branch').value || null;
+        const service = document.getElementById('bk-service').value;
+
+        // 1) التحقق الفوري من تطابق رقم الهاتف واسم ولي الأمر قبل إرسال الطلب
+        const { data: check, error: chkErr } = await sb.rpc('validate_booking_parent_phone', {
+          p_phone: parentPhone,
+          p_parent_name: parentName,
+          p_child_name: childName
+        });
+
+        if (chkErr) {
+          showBkAlert('تعذر التحقق من رقم الهاتف حالياً: ' + chkErr.message, true);
+          return;
+        }
+
+        if (!check?.allowed) {
+          showBkAlert(check?.reason || 'رقم الهاتف مسجل بالفعل باسم ولي أمر آخر.', true);
+          return;
+        }
+
+        // 2) إرسال الطلب بعد نجاح التحقق
+        const { error: insErr } = await sb.from('online_bookings').insert({
+          parent_name: parentName,
+          parent_phone: parentPhone,
+          child_name: childName,
+          child_age: childAge,
+          branch_id: branchId,
+          requested_service: service,
+          status: 'new'
+        });
+
+        if (insErr) {
+          showBkAlert('تعذر إرسال طلب الحجز: ' + insErr.message, true);
+          return;
+        }
+
+        e.target.reset();
+        showBkAlert(
+          check.is_existing_parent
+            ? '✅ تم التعرف على بيانات ولي الأمر وتسجيل حجز ابنك الآخر بنجاح!'
+            : '✅ تم إرسال طلب الحجز بنجاح! سيتواصل معك فريق الأكاديمية قريباً.'
+        );
+      } catch (err) {
+        showBkAlert('حدث خطأ غير متوقع: ' + (err?.message || err), true);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = origTxt;
+      }
+    });
+
+    loadBranches();
+    loadPublicReviews();
+  </script>
+</body>
+</html>
