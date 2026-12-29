@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+
+:root {
+  --bg: #F6F4EF;
+  --surface: #FFFFFF;
+  --surface-soft: #FAF8F4;
+  --border: #E8E2D6;
+  --text: #243B4A;
+  --muted: #5A626A;
+  --gold: #E8A838;
+  --coral: #E3644B;
+  --blue: #5C96B8;
+  --green: #5E8D5A;
+}
+
+body {
+  background-color: var(--bg) !important;
+  color: var(--text) !important;
+  font-family: 'Cairo', sans-serif !important;
+}
+
+.modal-backdrop {
+  background-color: rgba(15, 23, 42, 0.65) !important;
+}
+
+.card, .panel, .box, .nav-group-title {
+  border-color: var(--border);
+}
+
+.sidebar-item.active {
+  background-color: #243B4A !important;
+  color: #FFFFFF !important;
+  box-shadow: 0 4px 12px rgba(36, 59, 74, 0.28) !important;
+}
+
+.nav-btn.active {
+  color: #E3644B !important;
+}
+
+.nav-btn.active span.icon-bg {
+  background-color: #FCECE8 !important;
+}
