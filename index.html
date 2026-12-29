@@ -456,8 +456,12 @@
 
           <!-- إضافة هدية للكتالوج -->
           <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-            <h3 class="font-extrabold text-slate-800 mb-3">🎁 إضافة هدية لكتالوج Pinocchio Stars</h3>
+            <div class="flex justify-between items-center mb-3">
+              <h3 id="rew-form-title" class="font-extrabold text-slate-800">🎁 إضافة هدية لكتالوج Pinocchio Stars</h3>
+              <button type="button" id="cancel-rew-edit-btn" onclick="cancelRewardEdit()" class="hidden bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded-lg text-xs font-bold">✕ إلغاء التعديل</button>
+            </div>
             <form id="add-reward-form" class="space-y-3 text-sm">
+              <input type="hidden" id="rew-edit-id" value="" />
               <input type="text" id="rew-title" required placeholder="اسم الهدية أو الخصم" class="w-full border rounded-xl px-3 py-2" />
               <div class="grid grid-cols-2 gap-3">
                 <select id="rew-type" class="border rounded-xl px-3 py-2">
@@ -465,7 +469,7 @@
                 </select>
                 <input type="number" id="rew-cost" required min="1" placeholder="التكلفة بالنجوم ⭐" class="border rounded-xl px-3 py-2" />
               </div>
-              <button type="submit" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2">+ إضافة للكتالوج</button>
+              <button type="submit" id="rew-submit-btn" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2">+ إضافة للكتالوج</button>
             </form>
           </div>
         </div>
@@ -473,7 +477,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
           <h3 class="font-extrabold text-slate-800 mb-3">كتالوج الهدايا والمكافآت</h3>
           <table class="w-full text-sm text-right">
-            <thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">الهدية</th><th class="p-3">النوع</th><th class="p-3">التكلفة ⭐</th><th class="p-3">الحالة</th></tr></thead>
+            <thead class="bg-slate-50 text-slate-600"><tr><th class="p-3">الهدية</th><th class="p-3">النوع</th><th class="p-3">التكلفة ⭐</th><th class="p-3">الحالة</th><th class="p-3 no-print">إجراءات</th></tr></thead>
             <tbody id="rewards-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
@@ -1927,7 +1931,56 @@
       if (branch !== 'all') cQ = cQ.eq('branch_id', branch);
       const [cRes, rRes] = await Promise.all([cQ, sb.from('rewards_catalog').select('*').order('stars_cost')]);
       document.getElementById('star-child').innerHTML = (cRes.data || []).map(c => `<option value="${c.id}" data-branch="${c.branch_id}" data-parent="${c.parent_id || ''}">${c.full_name} (رصيده: ⭐ ${c.stars_balance})</option>`).join('');
-      document.getElementById('rewards-table-body').innerHTML = (rRes.data || []).map(r => `<tr><td class="p-3 font-bold">${r.title_ar}</td><td class="p-3">${r.reward_type}</td><td class="p-3 font-extrabold text-amber-600">⭐ ${r.stars_cost}</td><td class="p-3">${r.is_active ? 'نشط ✅' : 'معطل'}</td></tr>`).join('');
+      window.rewardsCache = rRes.data || [];
+      const rewTypeMap = { gift: 'هدية 🎁', certificate: 'شهادة تقدير 🏅', discount: 'خصم اشتراك 💸' };
+      document.getElementById('rewards-table-body').innerHTML = window.rewardsCache.length
+        ? window.rewardsCache.map(r => `<tr>
+            <td class="p-3 font-bold">${r.title_ar}</td>
+            <td class="p-3 text-xs">${rewTypeMap[r.reward_type] || r.reward_type}</td>
+            <td class="p-3 font-extrabold text-amber-600">⭐ ${r.stars_cost}</td>
+            <td class="p-3">${r.is_active ? 'نشط ✅' : 'معطل ❌'}</td>
+            <td class="p-3 no-print flex flex-wrap gap-1">
+              <button onclick="startEditReward('${r.id}')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-2.5 py-1 rounded-lg text-xs font-bold">✏️ تعديل</button>
+              <button onclick="deleteReward('${r.id}', '${String(r.title_ar || '').replace(/'/g, "\\'")}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
+            </td>
+          </tr>`).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد هدايا مضافة في الكتالوج بعد</td></tr>`;
+    }
+
+    function startEditReward(id) {
+      const r = (window.rewardsCache || []).find(x => x.id === id);
+      if (!r) return;
+      document.getElementById('rew-edit-id').value = r.id;
+      document.getElementById('rew-title').value = r.title_ar || '';
+      document.getElementById('rew-type').value = r.reward_type || 'gift';
+      document.getElementById('rew-cost').value = r.stars_cost || 1;
+      document.getElementById('rew-form-title').textContent = `✏️ تعديل الهدية: ${r.title_ar}`;
+      document.getElementById('rew-submit-btn').textContent = '💾 حفظ التعديلات';
+      document.getElementById('rew-submit-btn').className = 'w-full bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl py-2';
+      document.getElementById('cancel-rew-edit-btn').classList.remove('hidden');
+      document.getElementById('rew-title').focus();
+    }
+
+    function cancelRewardEdit() {
+      document.getElementById('add-reward-form').reset();
+      document.getElementById('rew-edit-id').value = '';
+      document.getElementById('rew-form-title').textContent = '🎁 إضافة هدية لكتالوج Pinocchio Stars';
+      document.getElementById('rew-submit-btn').textContent = '+ إضافة للكتالوج';
+      document.getElementById('rew-submit-btn').className = 'w-full bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2';
+      document.getElementById('cancel-rew-edit-btn').classList.add('hidden');
+    }
+
+    async function deleteReward(id, title) {
+      const confirmed = await askYesNo(
+        'تأكيد حذف الهدية',
+        `هل تريد حذف (${title}) من كتالوج الهدايا والمكافآت؟ اختر "نعم" للتأكيد أو "لا" للإلغاء.`
+      );
+      if (!confirmed) return;
+      const { error } = await sb.from('rewards_catalog').delete().eq('id', id);
+      if (checkErr(error, 'حذف هدية')) return;
+      await logAudit('حذف هدية من الكتالوج', 'rewards_catalog', id, { title });
+      showToast('تم حذف الهدية من الكتالوج بنجاح ✅');
+      loadStarsTab();
     }
 
     document.getElementById('star-tx-form').addEventListener('submit', async (e) => {
@@ -1946,12 +1999,20 @@
 
     document.getElementById('add-reward-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const { error } = await sb.from('rewards_catalog').insert({
-        title_ar: document.getElementById('rew-title').value.trim(), reward_type: document.getElementById('rew-type').value,
+      const editId = document.getElementById('rew-edit-id').value;
+      const payload = {
+        title_ar: document.getElementById('rew-title').value.trim(),
+        reward_type: document.getElementById('rew-type').value,
         stars_cost: Number(document.getElementById('rew-cost').value)
-      });
-      if (checkErr(error, 'إضافة هدية')) return;
-      showToast('تم إضافة الهدية للكتالوج'); e.target.reset(); loadStarsTab();
+      };
+      const { error } = editId
+        ? await sb.from('rewards_catalog').update(payload).eq('id', editId)
+        : await sb.from('rewards_catalog').insert(payload);
+      if (checkErr(error, editId ? 'تعديل هدية' : 'إضافة هدية')) return;
+      await logAudit(editId ? 'تعديل هدية في الكتالوج' : 'إضافة هدية للكتالوج', 'rewards_catalog', editId || null, payload);
+      showToast(editId ? 'تم حفظ تعديلات الهدية بنجاح ✅' : 'تم إضافة الهدية للكتالوج ✅');
+      cancelRewardEdit();
+      loadStarsTab();
     });
 
     // ==================== 8. الموظفون (مع التعديل والـ QR) ====================
