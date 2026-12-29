@@ -20,9 +20,18 @@
       .print-header { display: block !important; }
       main { padding: 0 !important; }
     }
+  
+    /* Clean ERP Invoices & Payment Proofs */
+    .erp-kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; }
+    .erp-filter-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 800; border: 1px solid #e2e8f0; background: #ffffff; color: #334155; cursor: pointer; }
+    .erp-filter-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .erp-badge-paid { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .erp-badge-pending { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .erp-badge-unpaid { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
   </style>
   <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="stylesheet" href="./theme.css" />
+  <link rel="stylesheet" href="./theme.css?v=3" />
 </head>
 <body class="text-slate-800">
 
@@ -671,12 +680,44 @@
 
       <!-- ==================== 12. الفواتير والاشتراكات ==================== -->
       <section id="tab-invoices" class="tab-content hidden space-y-5">
+        <!-- كروت ملخص الفواتير والخزينة (Clean ERP) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="erp-kpi-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">إجمالي المحصّل</span>
+              <span class="erp-badge-paid">مؤكد</span>
+            </div>
+            <p id="inv-kpi-paid" class="text-2xl font-extrabold text-slate-900 mt-2">0 ج.م</p>
+          </div>
+          <div class="erp-kpi-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">قيد المراجعة</span>
+              <span class="erp-badge-pending">معلق</span>
+            </div>
+            <p id="inv-kpi-pending" class="text-2xl font-extrabold text-slate-900 mt-2">0 ج.م</p>
+          </div>
+          <div class="erp-kpi-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">غير مدفوعة / متأخرة</span>
+              <span class="erp-badge-unpaid">مستحق</span>
+            </div>
+            <p id="inv-kpi-unpaid" class="text-2xl font-extrabold text-slate-900 mt-2">0 ج.م</p>
+          </div>
+          <div class="erp-kpi-card">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-slate-500">المصروفات المسجلة</span>
+              <span class="text-[11px] font-bold text-slate-500 bg-slate-100 px-2.5 py-0.5 rounded-full">الشهر الحالي</span>
+            </div>
+            <p id="inv-kpi-expenses" class="text-2xl font-extrabold text-slate-900 mt-2">0 ج.م</p>
+          </div>
+        </div>
+
         <!-- توليد الفواتير الشهرية الجماعي -->
-        <div class="no-print bg-gradient-to-l from-blue-900 to-indigo-900 text-white p-5 rounded-2xl shadow-md">
+        <div class="no-print bg-gradient-to-l from-slate-900 to-blue-950 text-white p-5 rounded-2xl shadow-sm">
           <div class="flex flex-wrap justify-between items-center gap-4">
             <div>
               <h3 class="font-extrabold text-base">⚡ توليد فواتير الاشتراك الشهري الجماعي (Auto-Billing)</h3>
-              <p class="text-xs text-blue-200 mt-0.5">يُصدر فواتير الشهر لجميع الأطفال النشطين بالفرع بضغطة واحدة (ويتجاهل من صدرت له فاتورة مسبقاً).</p>
+              <p class="text-xs text-slate-300 mt-0.5">يُصدر فواتير الشهر لجميع الأطفال النشطين بالفرع بضغطة واحدة (ويتجاهل من صدرت له فاتورة مسبقاً).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2 text-slate-900 text-xs">
               <input type="text" id="autobill-month-label" placeholder="اسم الشهر (مثال: يناير 2027)" class="px-3 py-2 rounded-xl font-bold w-44" />
@@ -685,7 +726,9 @@
             </div>
           </div>
         </div>
-        <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
+
+        <!-- إصدار فاتورة جديدة -->
+        <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
           <h3 class="font-extrabold text-slate-800 mb-4">🧾 إصدار فاتورة جديدة لطفل</h3>
           <form id="add-invoice-form" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
             <select id="inv-child" required class="border rounded-xl px-3 py-2"></select>
@@ -697,14 +740,33 @@
             <input type="number" id="inv-discount" value="0" placeholder="الخصم (ج.م)" class="border rounded-xl px-3 py-2" />
             <input type="date" id="inv-due" required class="border rounded-xl px-3 py-2" />
             <input type="text" id="inv-desc" placeholder="وصف الفاتورة" class="md:col-span-2 border rounded-xl px-3 py-2" />
-            <button type="submit" class="bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2">+ إصدار الفاتورة</button>
+            <button type="submit" class="bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-xl py-2">+ إصدار الفاتورة</button>
           </form>
         </div>
 
-        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+        <!-- سجل الفواتير وإثباتات الدفع -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 overflow-x-auto">
+          <div class="flex flex-wrap justify-between items-center gap-3 mb-4">
+            <div class="flex flex-wrap items-center gap-2 no-print">
+              <button type="button" id="inv-filter-all" onclick="setInvoiceFilter('all')" class="erp-filter-btn active">الكل</button>
+              <button type="button" id="inv-filter-pending" onclick="setInvoiceFilter('pending_verification')" class="erp-filter-btn">قيد المراجعة</button>
+              <button type="button" id="inv-filter-paid" onclick="setInvoiceFilter('paid')" class="erp-filter-btn">تم التأكيد</button>
+              <button type="button" id="inv-filter-unpaid" onclick="setInvoiceFilter('unpaid')" class="erp-filter-btn">غير مدفوعة</button>
+            </div>
+            <h3 class="font-extrabold text-slate-900 text-base">سجل الفواتير وإثباتات الدفع</h3>
+          </div>
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">رقم الفاتورة</th><th class="p-3">الطفل</th><th class="p-3">البند</th><th class="p-3">الصافي</th><th class="p-3">الاستحقاق</th><th class="p-3">الحالة</th><th class="p-3">واتساب</th><th class="p-3 no-print">تحصيل</th></tr>
+              <tr>
+                <th class="p-3">رقم الفاتورة</th>
+                <th class="p-3">الطفل</th>
+                <th class="p-3">طريقة الدفع</th>
+                <th class="p-3">المرجع</th>
+                <th class="p-3">المبلغ</th>
+                <th class="p-3">الحالة</th>
+                <th class="p-3">واتساب</th>
+                <th class="p-3 no-print">تحديث الحالة</th>
+              </tr>
             </thead>
             <tbody id="invoices-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -2395,39 +2457,122 @@
     }
 
     // ==================== 12. الفواتير ====================
+    let invoicesCache = [];
+    let invoiceStatusFilter = 'all';
+
+    function setInvoiceFilter(status) {
+      invoiceStatusFilter = status;
+      const map = {
+        all: 'inv-filter-all',
+        pending_verification: 'inv-filter-pending',
+        paid: 'inv-filter-paid',
+        unpaid: 'inv-filter-unpaid'
+      };
+      Object.entries(map).forEach(([k, id]) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.toggle('active', k === status);
+      });
+      renderInvoicesTable();
+    }
+
+    function formatPaymentMethodAr(m) {
+      const labels = {
+        instapay: 'InstaPay',
+        vodafone_cash: 'Vodafone Cash',
+        cash: 'نقدي (كاش)',
+        bank_transfer: 'تحويل بنكي',
+        card: 'بطاقة'
+      };
+      return labels[m] || (m || '—');
+    }
+
+    function renderInvoicesTable() {
+      const rows = (invoicesCache || []).filter(i => {
+        if (invoiceStatusFilter === 'all') return true;
+        if (invoiceStatusFilter === 'unpaid') return ['unpaid', 'partial', 'overdue'].includes(i.status);
+        return i.status === invoiceStatusFilter;
+      });
+
+      document.getElementById('invoices-table-body').innerHTML = rows.length
+        ? rows.map(i => {
+            const isPaid = i.status === 'paid';
+            const isPending = i.status === 'pending_verification';
+            const badgeHtml = isPaid
+              ? '<span class="erp-badge-paid">تم التأكيد</span>'
+              : isPending
+                ? '<span class="erp-badge-pending">قيد المراجعة</span>'
+                : '<span class="erp-badge-unpaid">غير مدفوعة</span>';
+
+            const proofLink = i.payment_proof_url
+              ? ` <a href="${i.payment_proof_url}" target="_blank" class="text-blue-700 underline text-[11px] font-bold mr-1">إيصال</a>`
+              : '';
+
+            const actionHtml = isPaid
+              ? `<button onclick="revertInvoiceToPending('${i.id}','${i.invoice_number}')" class="bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 px-3 py-1 rounded-lg text-xs font-bold">إرجاع للمراجعة</button>`
+              : `<button onclick="approveInvoicePayment('${i.id}','${i.branch_id}',${i.total_amount},'${i.invoice_number}','${i.payment_method || 'vodafone_cash'}')" class="bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 px-3 py-1 rounded-lg text-xs font-bold">تأكيد الدفع</button>`;
+
+            return `<tr>
+              <td class="p-3 font-mono text-xs text-slate-600">#${i.invoice_number}</td>
+              <td class="p-3 font-bold text-slate-900">${i.children?.full_name || '-'}</td>
+              <td class="p-3 text-xs font-semibold text-slate-700">${formatPaymentMethodAr(i.payment_method)}</td>
+              <td class="p-3 font-mono text-xs text-slate-500">${i.payment_reference || '—'}${proofLink}</td>
+              <td class="p-3 font-extrabold text-slate-900">${Number(i.total_amount).toLocaleString()} ج.م</td>
+              <td class="p-3">${badgeHtml}</td>
+              <td class="p-3 text-xs">${
+                i.whatsapp_status === 'sent'
+                  ? `<span class="text-emerald-700 font-bold" title="${i.whatsapp_sent_at || ''}">✅ مرسل</span>`
+                  : i.whatsapp_status === 'failed'
+                    ? `<span class="text-red-600 font-bold" title="${(i.whatsapp_error || '').replace(/"/g, '&quot;')}">⚠️ فشل</span>`
+                    : `<span class="text-slate-400">⏳ انتظار</span>`
+              }</td>
+              <td class="p-3 no-print">${actionHtml}</td>
+            </tr>`;
+          }).join('')
+        : `<tr><td colspan="8" class="p-4 text-center text-slate-400">لا توجد فواتير مطابقة للفلتر</td></tr>`;
+    }
+
+    async function revertInvoiceToPending(invId, invNum) {
+      const { error } = await sb.from('invoices').update({
+        status: 'pending_verification',
+        paid_amount: 0,
+        paid_at: null
+      }).eq('id', invId);
+      if (checkErr(error, 'إرجاع الفاتورة للمراجعة')) return;
+      await logAudit('إرجاع فاتورة للمراجعة', 'invoices', invId, { invNum });
+      showToast('تم إرجاع الفاتورة إلى قيد المراجعة ✅');
+      loadInvoices();
+    }
+
     async function loadInvoices() {
       const branch = getSelectedBranch();
+      const now = new Date();
+      const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+
       let cQ = sb.from('children').select('id, full_name, branch_id, parent_id, monthly_fee').eq('is_active', true);
       let iQ = sb.from('invoices').select('*, children(full_name)').order('created_at', { ascending: false });
-      if (branch !== 'all') { cQ = cQ.eq('branch_id', branch); iQ = iQ.eq('branch_id', branch); }
-      const [cRes, iRes] = await Promise.all([cQ, iQ]);
+      let expQ = sb.from('financial_transactions').select('amount').eq('type', 'expense').gte('transaction_date', monthStart);
+
+      if (branch !== 'all') {
+        cQ = cQ.eq('branch_id', branch);
+        iQ = iQ.eq('branch_id', branch);
+        expQ = expQ.eq('branch_id', branch);
+      }
+
+      const [cRes, iRes, expRes] = await Promise.all([cQ, iQ, expQ]);
       document.getElementById('inv-child').innerHTML = (cRes.data || []).map(c => `<option value="${c.id}" data-branch="${c.branch_id}" data-parent="${c.parent_id}">${c.full_name} (${c.monthly_fee} ج.م)</option>`).join('');
-      document.getElementById('invoices-table-body').innerHTML = (iRes.data || []).length
-        ? iRes.data.map(i => `<tr>
-            <td class="p-3 font-mono text-xs">${i.invoice_number}</td><td class="p-3 font-bold">${i.children?.full_name || '-'}</td>
-            <td class="p-3">${i.category}</td><td class="p-3 font-extrabold">${Number(i.total_amount).toLocaleString()} ج.م</td>
-            <td class="p-3">${i.due_date}</td>
-            <td class="p-3 text-xs">${
-              i.status === 'paid'
-                ? `<span class="text-emerald-700 font-bold">✅ مدفوعة (${i.payment_method || ''})</span>`
-                : i.status === 'pending_verification'
-                  ? `<span class="text-amber-700 font-extrabold">⏳ بانتظار الاعتماد</span><br><span class="text-[10px] text-slate-500">${i.payment_method || ''} • ${i.payment_reference || ''}</span>${i.payment_proof_url ? `<br><a href="${i.payment_proof_url}" target="_blank" class="text-blue-700 underline font-bold">عرض الإيصال</a>` : ''}`
-                  : `<span class="text-red-600 font-bold">❌ غير مدفوعة</span>`
-            }</td>
-            <td class="p-3 text-xs">${
-              i.whatsapp_status === 'sent'
-                ? `<span class="text-emerald-700 font-bold" title="${i.whatsapp_sent_at || ''}">✅ مرسل</span>`
-                : i.whatsapp_status === 'failed'
-                  ? `<span class="text-red-600 font-bold" title="${(i.whatsapp_error || '').replace(/"/g, '&quot;')}">⚠️ فشل</span>`
-                  : `<span class="text-slate-400">⏳ انتظار</span>`
-            }</td>
-            <td class="p-3 no-print">${
-              i.status !== 'paid'
-                ? `<button onclick="approveInvoicePayment('${i.id}','${i.branch_id}',${i.total_amount},'${i.invoice_number}','${i.payment_method || 'vodafone_cash'}')" class="${i.status === 'pending_verification' ? 'bg-amber-500 hover:bg-amber-600 text-slate-900' : 'bg-emerald-600 hover:bg-emerald-700 text-white'} px-3 py-1 rounded-lg text-xs font-bold">${i.status === 'pending_verification' ? 'اعتماد الدفع' : 'تحصيل'}</button>`
-                : '—'
-            }</td>
-          </tr>`).join('')
-        : `<tr><td colspan="8" class="p-4 text-center text-slate-400">لا توجد فواتير</td></tr>`;
+
+      invoicesCache = iRes.data || [];
+      const paidSum = invoicesCache.filter(i => i.status === 'paid').reduce((s, i) => s + Number(i.total_amount || 0), 0);
+      const pendingSum = invoicesCache.filter(i => i.status === 'pending_verification').reduce((s, i) => s + Number(i.total_amount || 0), 0);
+      const unpaidSum = invoicesCache.filter(i => ['unpaid', 'partial', 'overdue'].includes(i.status)).reduce((s, i) => s + (Number(i.total_amount || 0) - Number(i.paid_amount || 0)), 0);
+      const expSum = (expRes.data || []).reduce((s, r) => s + Number(r.amount || 0), 0);
+
+      document.getElementById('inv-kpi-paid').textContent = `${paidSum.toLocaleString()} ج.م`;
+      document.getElementById('inv-kpi-pending').textContent = `${pendingSum.toLocaleString()} ج.م`;
+      document.getElementById('inv-kpi-unpaid').textContent = `${unpaidSum.toLocaleString()} ج.م`;
+      document.getElementById('inv-kpi-expenses').textContent = `${expSum.toLocaleString()} ج.م`;
+
+      renderInvoicesTable();
     }
 
     document.getElementById('add-invoice-form').addEventListener('submit', async (e) => {
