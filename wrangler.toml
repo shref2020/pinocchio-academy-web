@@ -1,8 +1,0 @@
-name = "pinocchio-academy"
-compatibility_date = "2026-12-29"
-workers_dev = true
-preview_urls = true
-
-[assets]
-directory = "."
-not_found_handling = "none"

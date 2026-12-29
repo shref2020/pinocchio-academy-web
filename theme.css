@@ -1,196 +1,152 @@
-/* =========================================================
-   Pinocchio Academy — Clean ERP Theme (v3.0)
-   خلفية بيضاء نقية، حدود دقيقة، أزرق كحلي عميق
-   ========================================================= */
+/* ==================== Clean ERP Unified Theme (All Pages) ==================== */
+    :root {
+      --erp-bg: #f8fafc;
+      --erp-surface: #ffffff;
+      --erp-border: #e2e8f0;
+      --erp-border-strong: #cbd5e1;
+      --erp-text: #0f172a;
+      --erp-muted: #64748b;
+      --erp-accent: #0f172a;
+      --erp-accent-soft: #f1f5f9;
+      --erp-primary: #1d4ed8;
+    }
 
-:root {
-  --erp-bg: #f8fafc;
-  --erp-surface: #ffffff;
-  --erp-border: #e2e8f0;
-  --erp-border-strong: #cbd5e1;
-  --erp-text: #0f172a;
-  --erp-muted: #64748b;
-  --erp-primary: #1d4ed8;
-  --erp-primary-dark: #1e40af;
-  --erp-navy: #0f172a;
-  --erp-success: #059669;
-  --erp-success-bg: #ecfdf5;
-  --erp-warning: #d97706;
-  --erp-warning-bg: #fffbeb;
-  --erp-danger: #dc2626;
-  --erp-danger-bg: #fef2f2;
-  --erp-radius: 12px;
-}
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+      background-color: var(--erp-bg) !important;
+      color: var(--erp-text) !important;
+      -webkit-font-smoothing: antialiased;
+    }
 
-/* 1. الخط والخلفية */
-html, body {
-  font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
-  background-color: var(--erp-bg) !important;
-  color: var(--erp-text);
-  -webkit-font-smoothing: antialiased;
-}
+    /* Sidebar */
+    aside.no-print {
+      background: var(--erp-surface) !important;
+      border-left: 1px solid var(--erp-border) !important;
+      color: var(--erp-text) !important;
+      box-shadow: none !important;
+    }
+    aside.no-print .border-slate-800 {
+      border-color: var(--erp-border) !important;
+    }
+    aside.no-print h2,
+    aside.no-print #current-user-name {
+      color: var(--erp-text) !important;
+    }
+    aside.no-print #user-role-badge {
+      color: var(--erp-muted) !important;
+      font-weight: 700;
+    }
+    aside.no-print #global-branch-filter {
+      background-color: #f8fafc !important;
+      color: var(--erp-text) !important;
+      border-color: var(--erp-border-strong) !important;
+      font-weight: 700;
+    }
+    aside.no-print .nav-group-title {
+      color: var(--erp-muted) !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      border-color: var(--erp-border) !important;
+    }
+    aside.no-print .sidebar-item {
+      color: #334155 !important;
+      border-radius: 8px !important;
+      padding: 8px 12px !important;
+      box-shadow: none !important;
+    }
+    aside.no-print .sidebar-item:hover {
+      background-color: var(--erp-accent-soft) !important;
+      color: var(--erp-text) !important;
+    }
+    aside.no-print .sidebar-item.active {
+      background-color: var(--erp-accent) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
 
-/* 2. القائمة الجانبية (مضغوطة وواضحة) */
-aside {
-  background: var(--erp-surface) !important;
-  border-left: 1px solid var(--erp-border) !important;
-  box-shadow: none !important;
-  color: var(--erp-text) !important;
-}
+    /* Header & Cards across all sections */
+    main > header.no-print {
+      background: var(--erp-surface) !important;
+      border: 1px solid var(--erp-border) !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+    .tab-content .bg-white,
+    #profile-modal .bg-white,
+    #admin-notif-modal .bg-white,
+    #convert-booking-modal .bg-white,
+    #yesno-confirm-modal .bg-white {
+      background-color: var(--erp-surface) !important;
+      border: 1px solid var(--erp-border) !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+    .tab-content .bg-gradient-to-l,
+    .tab-content .bg-gradient-to-br {
+      background: var(--erp-accent) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
 
-aside .nav-group-title {
-  color: var(--erp-muted) !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
-  letter-spacing: 0.3px;
-}
+    /* Inputs & Selects */
+    .tab-content input:not([type="checkbox"]):not([type="radio"]),
+    .tab-content select,
+    .tab-content textarea,
+    #convert-booking-modal input,
+    #convert-booking-modal select {
+      border: 1px solid var(--erp-border-strong) !important;
+      border-radius: 8px !important;
+      background-color: #ffffff !important;
+      color: var(--erp-text) !important;
+    }
+    .tab-content input:focus,
+    .tab-content select:focus,
+    .tab-content textarea:focus {
+      outline: none !important;
+      border-color: var(--erp-accent) !important;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08) !important;
+    }
 
-.sidebar-item {
-  border-radius: 8px !important;
-  padding: 8px 12px !important;
-  margin-bottom: 2px;
-  color: #334155 !important;
-  font-weight: 600 !important;
-  transition: background-color 0.15s ease, color 0.15s ease !important;
-}
+    /* Tables */
+    .tab-content table {
+      border-collapse: separate !important;
+      border-spacing: 0 !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-content thead tr,
+    .tab-content thead.bg-slate-50,
+    .tab-content thead.bg-amber-50\/70 {
+      background-color: #f8fafc !important;
+    }
+    .tab-content thead th {
+      color: var(--erp-muted) !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      border-top: 1px solid var(--erp-border) !important;
+      border-bottom: 1px solid var(--erp-border) !important;
+    }
+    .tab-content tbody tr:hover {
+      background-color: #f8fafc !important;
+    }
+    .tab-content tbody td {
+      border-bottom: 1px solid #f1f5f9 !important;
+    }
 
-.sidebar-item:hover {
-  background-color: #f1f5f9 !important;
-  color: var(--erp-text) !important;
-  transform: none !important;
-}
+    /* Buttons */
+    .tab-content button,
+    header.no-print button {
+      border-radius: 8px !important;
+      box-shadow: none !important;
+    }
 
-.sidebar-item.active {
-  background-color: #eff6ff !important;
-  color: var(--erp-primary) !important;
-  border-right: 3px solid var(--erp-primary) !important;
-  box-shadow: none !important;
-}
+    
+    /* Fix negative numbers direction in RTL */
+    .erp-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
 
-/* 3. الهيدر والكروت (حدود دقيقة بدون ظلال ثقيلة) */
-header {
-  background: var(--erp-surface) !important;
-  border: 1px solid var(--erp-border) !important;
-  border-radius: var(--erp-radius) !important;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
-}
-
-section .bg-white {
-  background-color: var(--erp-surface) !important;
-  border: 1px solid var(--erp-border) !important;
-  border-radius: var(--erp-radius) !important;
-  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
-}
-
-/* 4. حقول الإدخال */
-input:not([type="checkbox"]):not([type="radio"]),
-select,
-textarea {
-  border: 1px solid var(--erp-border-strong) !important;
-  border-radius: 8px !important;
-  background-color: #ffffff;
-  font-size: 13.5px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
-}
-
-input:not([type="checkbox"]):not([type="radio"]):focus,
-select:focus,
-textarea:focus {
-  outline: none !important;
-  border-color: var(--erp-primary) !important;
-  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12) !important;
-}
-
-/* 5. جداول الفواتير والبيانات (ستايل ERP النظيف) */
-table {
-  border-collapse: separate !important;
-  border-spacing: 0 !important;
-  width: 100%;
-  font-variant-numeric: tabular-nums;
-}
-
-table thead tr {
-  background-color: #f8fafc !important;
-}
-
-table thead th {
-  color: var(--erp-muted) !important;
-  font-weight: 700 !important;
-  font-size: 12px !important;
-  text-transform: uppercase;
-  border-top: 1px solid var(--erp-border) !important;
-  border-bottom: 1px solid var(--erp-border) !important;
-  padding: 10px 14px !important;
-}
-
-table tbody tr {
-  transition: background-color 0.12s ease;
-}
-
-table tbody tr:hover {
-  background-color: #f8fafc !important;
-}
-
-table tbody td {
-  border-bottom: 1px solid #f1f5f9 !important;
-  padding: 12px 14px !important;
-  font-size: 13.5px;
-  color: var(--erp-text);
-}
-
-/* 6. شارات حالات الفواتير (Badges) */
-.badge-paid {
-  background-color: var(--erp-success-bg) !important;
-  color: var(--erp-success) !important;
-  border: 1px solid #a7f3d0;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.badge-pending {
-  background-color: var(--erp-warning-bg) !important;
-  color: var(--erp-warning) !important;
-  border: 1px solid #fde68a;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.badge-overdue {
-  background-color: var(--erp-danger-bg) !important;
-  color: var(--erp-danger) !important;
-  border: 1px solid #fecaca;
-  border-radius: 999px;
-  padding: 2px 10px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* 7. الأزرار */
-button {
-  border-radius: 8px;
-  font-weight: 600;
-  transition: background-color 0.15s ease, transform 0.1s ease;
-}
-
-button:active {
-  transform: scale(0.98);
-}
-
-/* 8. شريط تمرير رفيع */
-::-webkit-scrollbar {
-  width: 6px;
-  height: 6px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 999px;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
-}
+    /* Clean ERP Invoices & Payment Proofs */
+    .erp-kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; }
+    .erp-filter-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 800; border: 1px solid #e2e8f0; background: #ffffff; color: #334155; cursor: pointer; }
+    .erp-filter-btn.active { background: #0f172a; color: #ffffff; border-color: #0f172a; }
+    .erp-badge-paid { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
+    .erp-badge-pending { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
+    .erp-badge-unpaid { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }

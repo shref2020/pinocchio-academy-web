@@ -9,18 +9,152 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Cairo', sans-serif; background-color: #f4f6fa; }
-    .sidebar-item.active { background-color: #1e3a8a; color: #ffffff; box-shadow: 0 4px 12px rgba(30, 58, 138, 0.35); }
-    .modal-backdrop { background-color: rgba(15, 23, 42, 0.65); }
-    .nav-group-title { font-size: 11px; font-weight: 800; color: #94a3b8; padding: 10px 14px 4px; letter-spacing: 0.3px; }
-    .print-header { display: none; }
-    @media print {
-      .no-print { display: none !important; }
-      body { background: white !important; }
-      .print-header { display: block !important; }
-      main { padding: 0 !important; }
+
+    /* ==================== Clean ERP Unified Theme (All Pages) ==================== */
+    :root {
+      --erp-bg: #f8fafc;
+      --erp-surface: #ffffff;
+      --erp-border: #e2e8f0;
+      --erp-border-strong: #cbd5e1;
+      --erp-text: #0f172a;
+      --erp-muted: #64748b;
+      --erp-accent: #0f172a;
+      --erp-accent-soft: #f1f5f9;
+      --erp-primary: #1d4ed8;
     }
-  
+
+    html, body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+      background-color: var(--erp-bg) !important;
+      color: var(--erp-text) !important;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Sidebar */
+    aside.no-print {
+      background: var(--erp-surface) !important;
+      border-left: 1px solid var(--erp-border) !important;
+      color: var(--erp-text) !important;
+      box-shadow: none !important;
+    }
+    aside.no-print .border-slate-800 {
+      border-color: var(--erp-border) !important;
+    }
+    aside.no-print h2,
+    aside.no-print #current-user-name {
+      color: var(--erp-text) !important;
+    }
+    aside.no-print #user-role-badge {
+      color: var(--erp-muted) !important;
+      font-weight: 700;
+    }
+    aside.no-print #global-branch-filter {
+      background-color: #f8fafc !important;
+      color: var(--erp-text) !important;
+      border-color: var(--erp-border-strong) !important;
+      font-weight: 700;
+    }
+    aside.no-print .nav-group-title {
+      color: var(--erp-muted) !important;
+      font-size: 11px !important;
+      font-weight: 800 !important;
+      border-color: var(--erp-border) !important;
+    }
+    aside.no-print .sidebar-item {
+      color: #334155 !important;
+      border-radius: 8px !important;
+      padding: 8px 12px !important;
+      box-shadow: none !important;
+    }
+    aside.no-print .sidebar-item:hover {
+      background-color: var(--erp-accent-soft) !important;
+      color: var(--erp-text) !important;
+    }
+    aside.no-print .sidebar-item.active {
+      background-color: var(--erp-accent) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    /* Header & Cards across all sections */
+    main > header.no-print {
+      background: var(--erp-surface) !important;
+      border: 1px solid var(--erp-border) !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+    .tab-content .bg-white,
+    #profile-modal .bg-white,
+    #admin-notif-modal .bg-white,
+    #convert-booking-modal .bg-white,
+    #yesno-confirm-modal .bg-white {
+      background-color: var(--erp-surface) !important;
+      border: 1px solid var(--erp-border) !important;
+      border-radius: 12px !important;
+      box-shadow: none !important;
+    }
+    .tab-content .bg-gradient-to-l,
+    .tab-content .bg-gradient-to-br {
+      background: var(--erp-accent) !important;
+      color: #ffffff !important;
+      box-shadow: none !important;
+    }
+
+    /* Inputs & Selects */
+    .tab-content input:not([type="checkbox"]):not([type="radio"]),
+    .tab-content select,
+    .tab-content textarea,
+    #convert-booking-modal input,
+    #convert-booking-modal select {
+      border: 1px solid var(--erp-border-strong) !important;
+      border-radius: 8px !important;
+      background-color: #ffffff !important;
+      color: var(--erp-text) !important;
+    }
+    .tab-content input:focus,
+    .tab-content select:focus,
+    .tab-content textarea:focus {
+      outline: none !important;
+      border-color: var(--erp-accent) !important;
+      box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08) !important;
+    }
+
+    /* Tables */
+    .tab-content table {
+      border-collapse: separate !important;
+      border-spacing: 0 !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-content thead tr,
+    .tab-content thead.bg-slate-50,
+    .tab-content thead.bg-amber-50\/70 {
+      background-color: #f8fafc !important;
+    }
+    .tab-content thead th {
+      color: var(--erp-muted) !important;
+      font-size: 12px !important;
+      font-weight: 800 !important;
+      border-top: 1px solid var(--erp-border) !important;
+      border-bottom: 1px solid var(--erp-border) !important;
+    }
+    .tab-content tbody tr:hover {
+      background-color: #f8fafc !important;
+    }
+    .tab-content tbody td {
+      border-bottom: 1px solid #f1f5f9 !important;
+    }
+
+    /* Buttons */
+    .tab-content button,
+    header.no-print button {
+      border-radius: 8px !important;
+      box-shadow: none !important;
+    }
+
+    
+    /* Fix negative numbers direction in RTL */
+    .erp-num { direction: ltr; unicode-bidi: isolate; display: inline-block; }
+
     /* Clean ERP Invoices & Payment Proofs */
     .erp-kpi-card { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px 18px; }
     .erp-filter-btn { padding: 6px 14px; border-radius: 8px; font-size: 12px; font-weight: 800; border: 1px solid #e2e8f0; background: #ffffff; color: #334155; cursor: pointer; }
@@ -31,7 +165,7 @@
 
   </style>
   <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="stylesheet" href="./theme.css?v=3" />
+  <link rel="stylesheet" href="./theme.css?v=5" />
 </head>
 <body class="text-slate-800">
 
@@ -283,7 +417,7 @@
           <h3 class="font-extrabold text-slate-800 mb-3">📚 الفصول الدراسية</h3>
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">الفصل</th><th class="p-3">الفرع</th><th class="p-3">الفئة العمرية</th><th class="p-3">السعة القصوى</th></tr>
+              <tr><th class="p-3">الفصل</th><th class="p-3">الفرع</th><th class="p-3">الفئة العمرية</th><th class="p-3">السعة القصوى</th><th class="p-3 no-print">إجراءات</th></tr>
             </thead>
             <tbody id="classrooms-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -416,7 +550,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">التاريخ</th><th class="p-3">الطفل</th><th class="p-3">المزاج</th><th class="p-3">الإفطار / الغداء</th><th class="p-3">الأنشطة</th><th class="p-3">ملاحظات</th></tr>
+              <tr><th class="p-3">التاريخ</th><th class="p-3">الطفل</th><th class="p-3">المزاج</th><th class="p-3">الإفطار / الغداء</th><th class="p-3">الأنشطة</th><th class="p-3">ملاحظات</th><th class="p-3 no-print">حذف</th></tr>
             </thead>
             <tbody id="reports-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -632,7 +766,7 @@
           <h3 class="font-extrabold text-amber-800 mb-3">💸 سجل السلف المصروفة للموظفين</h3>
           <table class="w-full text-sm text-right">
             <thead class="bg-amber-50/70 text-slate-700">
-              <tr><th class="p-3">التاريخ</th><th class="p-3">الموظف والتفاصيل</th><th class="p-3">مبلغ السلفة</th><th class="p-3">طريقة الصرف</th></tr>
+              <tr><th class="p-3">التاريخ</th><th class="p-3">الموظف والتفاصيل</th><th class="p-3">مبلغ السلفة</th><th class="p-3">طريقة الصرف</th><th class="p-3 no-print">إجراءات</th></tr>
             </thead>
             <tbody id="advances-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -796,7 +930,7 @@
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">التاريخ</th><th class="p-3">النوع</th><th class="p-3">البند</th><th class="p-3">المبلغ</th><th class="p-3">الطريقة</th><th class="p-3">الوصف</th></tr>
+              <tr><th class="p-3">التاريخ</th><th class="p-3">النوع</th><th class="p-3">البند</th><th class="p-3">المبلغ</th><th class="p-3">الطريقة</th><th class="p-3">الوصف</th><th class="p-3 no-print">إجراءات</th></tr>
             </thead>
             <tbody id="finance-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -977,7 +1111,7 @@
           <h3 class="font-extrabold text-slate-800 mb-3">سجل التقارير الطبية والحوادث</h3>
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">التاريخ</th><th class="p-3">الطفل</th><th class="p-3">النوع / الخطورة</th><th class="p-3">الوصف</th><th class="p-3">الإجراء المتخذ</th></tr>
+              <tr><th class="p-3">التاريخ</th><th class="p-3">الطفل</th><th class="p-3">النوع / الخطورة</th><th class="p-3">الوصف</th><th class="p-3">الإجراء المتخذ</th><th class="p-3 no-print">حذف</th></tr>
             </thead>
             <tbody id="incidents-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -1056,7 +1190,7 @@
           <h3 class="font-extrabold text-slate-800 mb-3">جرد المخزون الحالي</h3>
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">الصنف</th><th class="p-3">التصنيف</th><th class="p-3">الفرع</th><th class="p-3">الكمية المتاحة</th><th class="p-3">سعر البيع</th><th class="p-3">الحالة</th></tr>
+              <tr><th class="p-3">الصنف</th><th class="p-3">التصنيف</th><th class="p-3">الفرع</th><th class="p-3">الكمية المتاحة</th><th class="p-3">سعر البيع</th><th class="p-3">الحالة</th><th class="p-3 no-print">إجراءات</th></tr>
             </thead>
             <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
@@ -1339,6 +1473,12 @@
     }
     function hideToast() { document.getElementById('toast-box').classList.add('hidden'); }
 
+    function formatMoney(val) {
+      const num = Number(val || 0).toLocaleString('en-US');
+      return `<span class="erp-num">${num}</span> ج.م`;
+    }
+
+
     // ==================== صوت التنبيه وإرسال الإشعارات التلقائية ====================
     function playNotifBeep() {
       try {
@@ -1613,12 +1753,12 @@
       document.getElementById('kpi-emp-attendance').textContent = eaRes.count || 0;
 
       const unpaidTotal = (iRes.data || []).reduce((s, r) => s + (Number(r.total_amount) - Number(r.paid_amount)), 0);
-      document.getElementById('kpi-unpaid').textContent = `${unpaidTotal.toLocaleString()} ج.م`;
+      document.getElementById('kpi-unpaid').innerHTML = formatMoney(unpaidTotal);
 
       const txs = fRes.data || [];
       const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
       const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
-      document.getElementById('kpi-profit').textContent = `${(income - expense).toLocaleString()} ج.م`;
+      document.getElementById('kpi-profit').innerHTML = formatMoney(income - expense);
 
       // الاشتراكات المنتهية أو القريبة
       const in5Days = new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0];
@@ -1641,7 +1781,7 @@
               <td class="p-3 font-bold">${r.branch_name}</td>
               <td class="p-3 text-emerald-700 font-bold">${Number(r.total_income).toLocaleString()} ج.م</td>
               <td class="p-3 text-red-600 font-bold">${Number(r.total_expense).toLocaleString()} ج.م</td>
-              <td class="p-3 text-blue-900 font-extrabold">${Number(r.net_profit).toLocaleString()} ج.م</td>
+              <td class="p-3 text-blue-900 font-extrabold">${formatMoney(r.net_profit)}</td>
             </tr>`).join('')
         : `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد بيانات مالية بعد</td></tr>`;
     }
@@ -1659,12 +1799,22 @@
           <td class="p-3 no-print flex gap-1.5">
             <button onclick="editBranch('${b.id}', '${b.name_ar}', '${b.address || ''}', '${b.phone || ''}')" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-xs font-bold">تعديل</button>
             <button onclick="toggleBranch('${b.id}', ${!b.is_active})" class="bg-slate-200 text-slate-800 px-2.5 py-1 rounded-lg text-xs font-bold">${b.is_active ? 'تعطيل' : 'تفعيل'}</button>
+            <button onclick="deleteBranch('${b.id}', '${String(b.name_ar || '').replace(/'/g, "\'")}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
           </td>
         </tr>`).join('');
 
       document.getElementById('classrooms-table-body').innerHTML = classroomsList.length
-        ? classroomsList.map(c => `<tr><td class="p-3 font-bold">${c.name_ar}</td><td class="p-3">${c.branches?.name_ar || '-'}</td><td class="p-3">${c.age_group || '-'}</td><td class="p-3">${c.capacity} طفل</td></tr>`).join('')
-        : `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد فصول مضافة بعد</td></tr>`;
+        ? classroomsList.map(c => `<tr>
+          <td class="p-3 font-bold">${c.name_ar}</td>
+          <td class="p-3">${c.branches?.name_ar || '-'}</td>
+          <td class="p-3">${c.age_group || '-'}</td>
+          <td class="p-3">${c.capacity} طفل</td>
+          <td class="p-3 no-print flex gap-1.5">
+            <button onclick="editClassroom('${c.id}', '${String(c.name_ar || '').replace(/'/g, "\'")}', '${String(c.age_group || '').replace(/'/g, "\'")}', ${Number(c.capacity || 15)})" class="bg-blue-100 text-blue-900 px-2.5 py-1 rounded-lg text-xs font-bold">تعديل</button>
+            <button onclick="deleteClassroom('${c.id}', '${String(c.name_ar || '').replace(/'/g, "\'")}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
+          </td>
+        </tr>`).join('')
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد فصول مضافة بعد</td></tr>`;
     }
 
     document.getElementById('add-branch-form').addEventListener('submit', async (e) => {
@@ -1945,8 +2095,16 @@
       const [cRes, rRes] = await Promise.all([cQ, rQ]);
       document.getElementById('rep-child').innerHTML = (cRes.data || []).map(c => `<option value="${c.id}" data-branch="${c.branch_id}" data-parent="${c.parent_id || ''}">${c.full_name}</option>`).join('');
       document.getElementById('reports-table-body').innerHTML = (rRes.data || []).length
-        ? rRes.data.map(r => `<tr><td class="p-3">${r.report_date}</td><td class="p-3 font-bold">${r.children?.full_name || '-'}</td><td class="p-3">${r.mood || '-'}</td><td class="p-3 text-xs">${r.breakfast_status || '-'} / ${r.lunch_status || '-'}</td><td class="p-3 text-xs">${r.activities_summary || '-'}</td><td class="p-3 text-xs">${r.teacher_notes || '-'}</td></tr>`).join('')
-        : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقارير بعد</td></tr>`;
+        ? rRes.data.map(r => `<tr>
+          <td class="p-3">${r.report_date}</td>
+          <td class="p-3 font-bold">${r.children?.full_name || '-'}</td>
+          <td class="p-3">${r.mood || '-'}</td>
+          <td class="p-3 text-xs">${r.breakfast_status || '-'} / ${r.lunch_status || '-'}</td>
+          <td class="p-3 text-xs">${r.activities_summary || '-'}</td>
+          <td class="p-3 text-xs">${r.teacher_notes || '-'}</td>
+          <td class="p-3 no-print"><button onclick="deleteDailyReport('${r.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></td>
+        </tr>`).join('')
+        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد تقارير بعد</td></tr>`;
     }
 
     document.getElementById('add-report-form').addEventListener('submit', async (e) => {
@@ -2098,6 +2256,7 @@
               <td class="p-3 no-print flex gap-1">
                 <button onclick="startEditEmp('${e.id}')" class="bg-emerald-100 text-emerald-900 px-2 py-1 rounded-lg text-xs font-bold">✏️ تعديل</button>
                 <button onclick="openEmpModal('${e.id}')" class="bg-blue-100 text-blue-900 px-2 py-1 rounded-lg text-xs font-bold">كارت QR</button>
+                <button onclick="deleteEmployee('${e.id}', '${String(e.full_name || e.job_title || '').replace(/'/g, "\'")}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
               </td>
             </tr>`).join('')
         : `<tr><td colspan="8" class="p-4 text-center text-slate-400">لا يوجد موظفون مسجلون</td></tr>`;
@@ -2313,8 +2472,12 @@
             <td class="p-3 font-bold">${a.description || '-'}</td>
             <td class="p-3 font-extrabold text-amber-700">${Number(a.amount).toLocaleString()} ج.م</td>
             <td class="p-3 text-xs">${a.payment_method}</td>
+            <td class="p-3 no-print flex gap-1">
+              <button onclick="editFinanceTx('${a.id}', ${Number(a.amount)}, '${String(a.description || '').replace(/'/g, "\'")}')" class="bg-blue-100 text-blue-900 px-2 py-1 rounded-lg text-xs font-bold">تعديل</button>
+              <button onclick="deleteFinanceTx('${a.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
+            </td>
           </tr>`).join('')
-        : `<tr><td colspan="4" class="p-4 text-center text-slate-400">لا توجد سلف مصروفة مسجلة بعد</td></tr>`;
+        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد سلف مصروفة مسجلة بعد</td></tr>`;
 
       document.getElementById('payroll-table-body').innerHTML = (pRes.data || []).length
         ? pRes.data.map(p => `<tr>
@@ -2326,7 +2489,7 @@
             <td class="p-3 text-red-600">-${(Number(p.late_deduction)+Number(p.other_deductions)).toLocaleString()}</td>
             <td class="p-3 font-extrabold text-blue-900">${Number(p.net_salary).toLocaleString()} ج.م</td>
             <td class="p-3">${p.status === 'paid' ? '✅ مصروف' : '⏳ معلق'}</td>
-            <td class="p-3 no-print">${p.status !== 'paid' ? `<button onclick="paySalary('${p.id}','${p.branch_id}',${p.net_salary})" class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs font-bold">صرف</button>` : '—'}</td>
+            <td class="p-3 no-print flex gap-1">${p.status !== 'paid' ? `<button onclick="paySalary('${p.id}','${p.branch_id}',${p.net_salary})" class="bg-emerald-600 text-white px-3 py-1 rounded-lg text-xs font-bold">صرف</button>` : ''}<button onclick="deletePayroll('${p.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></td>
           </tr>`).join('')
         : `<tr><td colspan="9" class="p-4 text-center text-slate-400">لا توجد كشوف رواتب</td></tr>`;
 
@@ -2428,7 +2591,7 @@
             <td class="p-3 font-bold">${l.employees?.full_name || '-'}</td>
             <td class="p-3">${l.leave_type}</td><td class="p-3 text-xs">${l.start_date} إلى ${l.end_date}</td>
             <td class="p-3 text-xs">${l.reason || '-'}</td><td class="p-3 font-bold">${l.status}</td>
-            <td class="p-3 no-print flex gap-1">${l.status === 'pending' ? `<button onclick="updateLeave('${l.id}','approved')" class="bg-emerald-600 text-white px-2 py-1 rounded text-xs font-bold">قبول</button><button onclick="updateLeave('${l.id}','rejected')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-bold">رفض</button>` : '—'}</td>
+            <td class="p-3 no-print flex gap-1">${l.status === 'pending' ? `<button onclick="updateLeave('${l.id}','approved')" class="bg-emerald-600 text-white px-2 py-1 rounded text-xs font-bold">قبول</button><button onclick="updateLeave('${l.id}','rejected')" class="bg-amber-600 text-white px-2 py-1 rounded text-xs font-bold">رفض</button>` : ''}<button onclick="deleteLeave('${l.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs font-bold">🗑️ حذف</button></td>
           </tr>`).join('')
         : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد إجازات مسجلة</td></tr>`;
     }
@@ -2525,7 +2688,7 @@
                     ? `<span class="text-red-600 font-bold" title="${(i.whatsapp_error || '').replace(/"/g, '&quot;')}">⚠️ فشل</span>`
                     : `<span class="text-slate-400">⏳ انتظار</span>`
               }</td>
-              <td class="p-3 no-print">${actionHtml}</td>
+              <td class="p-3 no-print flex flex-wrap gap-1">${actionHtml}<button onclick="editInvoiceAmount('${i.id}', '${i.invoice_number}', ${Number(i.amount || 0)}, ${Number(i.discount || 0)})" class="bg-blue-100 text-blue-900 px-2 py-1 rounded-lg text-xs font-bold">✏️</button><button onclick="deleteInvoice('${i.id}', '${i.invoice_number}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-xs font-bold">🗑️</button></td>
             </tr>`;
           }).join('')
         : `<tr><td colspan="8" class="p-4 text-center text-slate-400">لا توجد فواتير مطابقة للفلتر</td></tr>`;
@@ -2567,10 +2730,10 @@
       const unpaidSum = invoicesCache.filter(i => ['unpaid', 'partial', 'overdue'].includes(i.status)).reduce((s, i) => s + (Number(i.total_amount || 0) - Number(i.paid_amount || 0)), 0);
       const expSum = (expRes.data || []).reduce((s, r) => s + Number(r.amount || 0), 0);
 
-      document.getElementById('inv-kpi-paid').textContent = `${paidSum.toLocaleString()} ج.م`;
-      document.getElementById('inv-kpi-pending').textContent = `${pendingSum.toLocaleString()} ج.م`;
-      document.getElementById('inv-kpi-unpaid').textContent = `${unpaidSum.toLocaleString()} ج.م`;
-      document.getElementById('inv-kpi-expenses').textContent = `${expSum.toLocaleString()} ج.م`;
+      document.getElementById('inv-kpi-paid').innerHTML = formatMoney(paidSum);
+      document.getElementById('inv-kpi-pending').innerHTML = formatMoney(pendingSum);
+      document.getElementById('inv-kpi-unpaid').innerHTML = formatMoney(unpaidSum);
+      document.getElementById('inv-kpi-expenses').innerHTML = formatMoney(expSum);
 
       renderInvoicesTable();
     }
@@ -2636,8 +2799,19 @@
       if (branch !== 'all') q = q.eq('branch_id', branch);
       const { data } = await q;
       document.getElementById('finance-table-body').innerHTML = (data || []).length
-        ? data.map(t => `<tr><td class="p-3">${t.transaction_date}</td><td class="p-3 font-bold ${t.type === 'income' ? 'text-emerald-700' : 'text-red-600'}">${t.type === 'income' ? 'إيراد' : 'مصروف'}</td><td class="p-3 font-bold">${t.category}</td><td class="p-3 font-extrabold">${Number(t.amount).toLocaleString()} ج.م</td><td class="p-3">${t.payment_method}</td><td class="p-3 text-slate-500">${t.description || '-'}</td></tr>`).join('')
-        : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد حركات مالية</td></tr>`;
+        ? data.map(t => `<tr>
+          <td class="p-3">${t.transaction_date}</td>
+          <td class="p-3 font-bold ${t.type === 'income' ? 'text-emerald-700' : 'text-red-600'}">${t.type === 'income' ? 'إيراد' : 'مصروف'}</td>
+          <td class="p-3 font-bold">${t.category}</td>
+          <td class="p-3 font-extrabold">${formatMoney(t.amount)}</td>
+          <td class="p-3">${t.payment_method}</td>
+          <td class="p-3 text-slate-500">${t.description || '-'}</td>
+          <td class="p-3 no-print flex gap-1">
+            <button onclick="editFinanceTx('${t.id}', ${Number(t.amount)}, '${String(t.description || '').replace(/'/g, "\'")}')" class="bg-blue-100 text-blue-900 px-2 py-1 rounded-lg text-xs font-bold">✏️ تعديل</button>
+            <button onclick="deleteFinanceTx('${t.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
+          </td>
+        </tr>`).join('')
+        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد حركات مالية</td></tr>`;
     }
 
     document.getElementById('add-tx-form').addEventListener('submit', async (e) => {
@@ -2676,17 +2850,18 @@
               <td class="p-3 no-print flex flex-wrap gap-1">
                 ${!isConverted ? `<button onclick="openConvertBookingModal('${b.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded text-xs font-bold">+ إضافة للنظام</button>` : '<span class="text-xs text-emerald-700 font-bold">مضاف ✅</span>'}
                 ${b.status === 'new' ? `<button onclick="updateBookingStatus('${b.id}','contacted')" class="bg-blue-100 text-blue-900 px-2 py-1 rounded text-xs font-bold">تم التواصل</button>` : ''}
+                <button onclick="deleteBooking('${b.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded text-xs font-bold">🗑️</button>
               </td>
             </tr>`;
           }).join('')
         : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد حجوزات</td></tr>`;
 
       document.getElementById('reviews-table-body').innerHTML = (rRes.data || []).length
-        ? rRes.data.map(r => `<tr><td class="p-3 text-amber-500">${'⭐'.repeat(r.rating)}</td><td class="p-3">${r.comment || '-'}</td><td class="p-3"><button onclick="toggleReviewPublish('${r.id}',${!r.is_published})" class="px-2 py-1 rounded text-xs font-bold ${r.is_published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200'}">${r.is_published ? 'منشور ✅' : 'نشر'}</button></td></tr>`).join('')
+        ? rRes.data.map(r => `<tr><td class="p-3 text-amber-500">${'⭐'.repeat(r.rating)}</td><td class="p-3">${r.comment || '-'}</td><td class="p-3 flex gap-1"><button onclick="toggleReviewPublish('${r.id}',${!r.is_published})" class="px-2 py-1 rounded text-xs font-bold ${r.is_published ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-200'}">${r.is_published ? 'منشور ✅' : 'نشر'}</button><button onclick="deleteReview('${r.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-bold">🗑️</button></td></tr>`).join('')
         : `<tr><td colspan="3" class="p-4 text-center text-slate-400">لا توجد تقييمات</td></tr>`;
 
       document.getElementById('complaints-table-body').innerHTML = (cRes.data || []).length
-        ? cRes.data.map(c => `<tr><td class="p-3 font-bold">${c.subject}</td><td class="p-3 text-xs">${c.message}</td><td class="p-3">${c.admin_reply ? `<span class="text-emerald-700 text-xs font-bold">${c.admin_reply}</span>` : `<button onclick="replyComplaint('${c.id}')" class="bg-blue-900 text-white px-2 py-1 rounded text-xs font-bold">رد</button>`}</td></tr>`).join('')
+        ? cRes.data.map(c => `<tr><td class="p-3 font-bold">${c.subject}</td><td class="p-3 text-xs">${c.message}</td><td class="p-3 flex gap-1 items-center">${c.admin_reply ? `<span class="text-emerald-700 text-xs font-bold">${c.admin_reply}</span>` : `<button onclick="replyComplaint('${c.id}')" class="bg-blue-900 text-white px-2 py-1 rounded text-xs font-bold">رد</button>`}<button onclick="deleteComplaint('${c.id}')" class="bg-red-600 text-white px-2 py-1 rounded text-xs font-bold">🗑️</button></td></tr>`).join('')
         : `<tr><td colspan="3" class="p-4 text-center text-slate-400">لا توجد شكاوى</td></tr>`;
     }
 
@@ -3141,8 +3316,9 @@
             <td class="p-3 text-xs font-bold ${r.severity === 'high' ? 'text-red-600' : ''}">${typeMap[r.incident_type] || r.incident_type} (${sevMap[r.severity] || r.severity})</td>
             <td class="p-3 text-xs">${r.description}</td>
             <td class="p-3 text-xs text-emerald-800 font-semibold">${r.action_taken || '-'}</td>
+            <td class="p-3 no-print"><button onclick="deleteIncident('${r.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button></td>
           </tr>`).join('')
-        : `<tr><td colspan="5" class="p-4 text-center text-slate-400">لا توجد تقارير حوادث مسجلة ✅</td></tr>`;
+        : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد تقارير حوادث مسجلة ✅</td></tr>`;
     }
 
     document.getElementById('add-incident-form').addEventListener('submit', async (e) => {
@@ -3238,8 +3414,12 @@
             <td class="p-3 font-extrabold ${i.quantity <= 5 ? 'text-red-600' : 'text-blue-900'}">${i.quantity}</td>
             <td class="p-3 font-bold">${Number(i.unit_price).toLocaleString()} ج.م</td>
             <td class="p-3">${i.quantity <= 5 ? '<span class="bg-red-100 text-red-700 px-2 py-0.5 rounded text-xs font-bold">مخزون منخفض ⚠️</span>' : '<span class="bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded text-xs font-bold">متوفر ✅</span>'}</td>
+            <td class="p-3 no-print flex gap-1">
+              <button onclick="editInventoryItem('${i.id}', '${String(i.item_name || '').replace(/'/g, "\'")}', ${Number(i.quantity)}, ${Number(i.unit_price)})" class="bg-blue-100 text-blue-900 px-2 py-1 rounded-lg text-xs font-bold">✏️ تعديل</button>
+              <button onclick="deleteInventoryItem('${i.id}', '${String(i.item_name || '').replace(/'/g, "\'")}')" class="bg-red-600 hover:bg-red-700 text-white px-2 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
+            </td>
           </tr>`).join('')
-        : `<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد أصناف في المخزون بعد</td></tr>`;
+        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا توجد أصناف في المخزون بعد</td></tr>`;
     }
 
     document.getElementById('add-inv-item-form').addEventListener('submit', async (e) => {
@@ -3441,6 +3621,7 @@
               <td class="p-3 no-print flex flex-wrap gap-1">
                 <button onclick="approveBirthdayPost('${row.id}')" class="bg-blue-900 hover:bg-blue-800 text-white px-2.5 py-1 rounded-lg text-xs font-bold">اعتماد</button>
                 <button onclick="publishBirthdayToFacebook('${row.id}')" ${!canPublish ? 'disabled' : ''} class="bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white px-2.5 py-1 rounded-lg text-xs font-bold">📘 نشر فيسبوك</button>
+                <button onclick="deleteBirthdayPost('${row.id}')" class="bg-red-600 hover:bg-red-700 text-white px-2.5 py-1 rounded-lg text-xs font-bold">🗑️ حذف</button>
               </td>
             </tr>`;
           }).join('')
@@ -3479,6 +3660,156 @@
         showToast('تعذر النشر على فيسبوك: تحقق من إعدادات Edge Function و FB Secrets', true);
       }
       loadBirthdaysTab();
+    }
+
+    
+    // ==================== دوال التعديل والحذف الموحدة (CRUD) ====================
+    async function deleteBranch(id, name) {
+      if (!(await askYesNo('تأكيد حذف الفرع', `هل تريد حذف فرع (${name}) نهائياً؟`))) return;
+      const { error } = await sb.from('branches').delete().eq('id', id);
+      if (checkErr(error, 'حذف الفرع')) return;
+      await logAudit('حذف فرع', 'branches', id, { name });
+      showToast('تم حذف الفرع ✅'); loadBranchesTab();
+    }
+
+    async function editClassroom(id, oldName, oldAge, oldCap) {
+      const name_ar = prompt('اسم الفصل:', oldName); if (!name_ar) return;
+      const age_group = prompt('الفئة العمرية:', oldAge);
+      const capacity = Number(prompt('السعة القصوى:', oldCap) || oldCap);
+      const { error } = await sb.from('classrooms').update({ name_ar, age_group, capacity }).eq('id', id);
+      if (checkErr(error, 'تعديل الفصل')) return;
+      await logAudit('تعديل فصل', 'classrooms', id, { name_ar, capacity });
+      showToast('تم تحديث الفصل ✅'); loadBranchesTab();
+    }
+
+    async function deleteClassroom(id, name) {
+      if (!(await askYesNo('تأكيد حذف الفصل', `هل تريد حذف فصل (${name})؟`))) return;
+      const { error } = await sb.from('classrooms').delete().eq('id', id);
+      if (checkErr(error, 'حذف الفصل')) return;
+      await logAudit('حذف فصل', 'classrooms', id, { name });
+      showToast('تم حذف الفصل ✅'); loadBranchesTab();
+    }
+
+    async function deleteDailyReport(id) {
+      if (!(await askYesNo('تأكيد حذف التقرير اليومي', 'هل تريد حذف هذا التقرير اليومي نهائياً؟'))) return;
+      const { error } = await sb.from('daily_reports').delete().eq('id', id);
+      if (checkErr(error, 'حذف التقرير اليومي')) return;
+      await logAudit('حذف تقرير يومي', 'daily_reports', id, {});
+      showToast('تم حذف التقرير اليومي ✅'); loadReports();
+    }
+
+    async function deleteEmployee(id, name) {
+      if (!(await askYesNo('تأكيد حذف الموظف', `هل تريد حذف ملف الموظف (${name}) نهائياً؟`))) return;
+      const { error } = await sb.from('employees').delete().eq('id', id);
+      if (checkErr(error, 'حذف الموظف')) return;
+      await logAudit('حذف موظف', 'employees', id, { name });
+      showToast('تم حذف الموظف ✅'); loadEmployees();
+    }
+
+    async function deletePayroll(id) {
+      if (!(await askYesNo('تأكيد حذف كشف الراتب', 'هل تريد حذف كشف الراتب هذا؟'))) return;
+      const { error } = await sb.from('payrolls').delete().eq('id', id);
+      if (checkErr(error, 'حذف كشف الراتب')) return;
+      await logAudit('حذف كشف راتب', 'payrolls', id, {});
+      showToast('تم حذف كشف الراتب ✅'); loadPayrolls();
+    }
+
+    async function deleteLeave(id) {
+      if (!(await askYesNo('تأكيد حذف الإجازة', 'هل تريد حذف سجل هذه الإجازة؟'))) return;
+      const { error } = await sb.from('employee_leaves').delete().eq('id', id);
+      if (checkErr(error, 'حذف الإجازة')) return;
+      await logAudit('حذف إجازة', 'employee_leaves', id, {});
+      showToast('تم حذف الإجازة ✅'); loadLeaves();
+    }
+
+    async function editInvoiceAmount(id, invNum, oldAmt, oldDisc) {
+      const amt = prompt(`المبلغ الجديد للفاتورة ${invNum}:`, oldAmt); if (amt === null) return;
+      const disc = prompt('الخصم:', oldDisc);
+      const { error } = await sb.from('invoices').update({ amount: Number(amt || oldAmt), discount: Number(disc || 0) }).eq('id', id);
+      if (checkErr(error, 'تعديل الفاتورة')) return;
+      await logAudit('تعديل فاتورة', 'invoices', id, { invNum, amount: Number(amt) });
+      showToast('تم تعديل الفاتورة ✅'); loadInvoices();
+    }
+
+    async function deleteInvoice(id, invNum) {
+      if (!(await askYesNo('تأكيد حذف الفاتورة', `هل تريد حذف الفاتورة (${invNum}) نهائياً؟`))) return;
+      const { error } = await sb.from('invoices').delete().eq('id', id);
+      if (checkErr(error, 'حذف الفاتورة')) return;
+      await logAudit('حذف فاتورة', 'invoices', id, { invNum });
+      showToast('تم حذف الفاتورة ✅'); loadInvoices();
+    }
+
+    async function editFinanceTx(id, oldAmt, oldDesc) {
+      const amount = prompt('المبلغ الجديد:', oldAmt); if (amount === null) return;
+      const description = prompt('الوصف / الملاحظات:', oldDesc);
+      const { error } = await sb.from('financial_transactions').update({ amount: Number(amount || oldAmt), description }).eq('id', id);
+      if (checkErr(error, 'تعديل الحركة المالية')) return;
+      await logAudit('تعديل حركة مالية', 'financial_transactions', id, { amount: Number(amount) });
+      showToast('تم تعديل الحركة المالية ✅');
+      if (activeTab === 'payrolls') loadPayrolls(); else loadFinance();
+    }
+
+    async function deleteFinanceTx(id) {
+      if (!(await askYesNo('تأكيد حذف الحركة المالية', 'هل تريد حذف هذه الحركة من الخزينة نهائياً؟'))) return;
+      const { error } = await sb.from('financial_transactions').delete().eq('id', id);
+      if (checkErr(error, 'حذف الحركة المالية')) return;
+      await logAudit('حذف حركة مالية', 'financial_transactions', id, {});
+      showToast('تم حذف الحركة المالية ✅');
+      if (activeTab === 'payrolls') loadPayrolls(); else loadFinance();
+    }
+
+    async function deleteBooking(id) {
+      if (!(await askYesNo('تأكيد حذف الحجز', 'هل تريد حذف طلب الحجز هذا؟'))) return;
+      const { error } = await sb.from('online_bookings').delete().eq('id', id);
+      if (checkErr(error, 'حذف الحجز')) return;
+      showToast('تم حذف الحجز ✅'); loadEngagement();
+    }
+
+    async function deleteReview(id) {
+      if (!(await askYesNo('تأكيد حذف التقييم', 'هل تريد حذف هذا التقييم؟'))) return;
+      const { error } = await sb.from('reviews').delete().eq('id', id);
+      if (checkErr(error, 'حذف التقييم')) return;
+      showToast('تم حذف التقييم ✅'); loadEngagement();
+    }
+
+    async function deleteComplaint(id) {
+      if (!(await askYesNo('تأكيد حذف الرسالة', 'هل تريد حذف هذه الشكوى/الاقتراح؟'))) return;
+      const { error } = await sb.from('complaints_suggestions').delete().eq('id', id);
+      if (checkErr(error, 'حذف الشكوى')) return;
+      showToast('تم الحذف ✅'); loadEngagement();
+    }
+
+    async function deleteIncident(id) {
+      if (!(await askYesNo('تأكيد حذف التقرير الطبي', 'هل تريد حذف تقرير الحادث الطبي هذا؟'))) return;
+      const { error } = await sb.from('incident_reports').delete().eq('id', id);
+      if (checkErr(error, 'حذف التقرير الطبي')) return;
+      await logAudit('حذف تقرير طبي', 'incident_reports', id, {});
+      showToast('تم حذف التقرير الطبي ✅'); loadIncidents();
+    }
+
+    async function editInventoryItem(id, oldName, oldQty, oldPrice) {
+      const item_name = prompt('اسم الصنف:', oldName); if (!item_name) return;
+      const quantity = Number(prompt('الكمية الحالية:', oldQty) ?? oldQty);
+      const unit_price = Number(prompt('سعر البيع:', oldPrice) ?? oldPrice);
+      const { error } = await sb.from('inventory_items').update({ item_name, quantity, unit_price }).eq('id', id);
+      if (checkErr(error, 'تعديل الصنف')) return;
+      await logAudit('تعديل صنف مخزون', 'inventory_items', id, { item_name, quantity, unit_price });
+      showToast('تم تعديل الصنف ✅'); loadInventory();
+    }
+
+    async function deleteInventoryItem(id, name) {
+      if (!(await askYesNo('تأكيد حذف الصنف', `هل تريد حذف (${name}) من المخزون؟`))) return;
+      const { error } = await sb.from('inventory_items').delete().eq('id', id);
+      if (checkErr(error, 'حذف الصنف')) return;
+      await logAudit('حذف صنف مخزون', 'inventory_items', id, { name });
+      showToast('تم حذف الصنف من المخزون ✅'); loadInventory();
+    }
+
+    async function deleteBirthdayPost(id) {
+      if (!(await askYesNo('تأكيد حذف سجل عيد الميلاد', 'هل تريد حذف هذا السجل من قائمة أعياد الميلاد؟'))) return;
+      const { error } = await sb.from('birthday_posts_log').delete().eq('id', id);
+      if (checkErr(error, 'حذف سجل عيد الميلاد')) return;
+      showToast('تم حذف السجل ✅'); loadBirthdaysTab();
     }
 
     checkSession();
