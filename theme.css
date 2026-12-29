@@ -1,42 +1,196 @@
-@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap');
+/* =========================================================
+   Pinocchio Academy — Clean ERP Theme (v3.0)
+   خلفية بيضاء نقية، حدود دقيقة، أزرق كحلي عميق
+   ========================================================= */
 
 :root {
-  --bg: #F6F4EF;
-  --surface: #FFFFFF;
-  --surface-soft: #FAF8F4;
-  --border: #E8E2D6;
-  --text: #243B4A;
-  --muted: #5A626A;
-  --gold: #E8A838;
-  --coral: #E3644B;
-  --blue: #5C96B8;
-  --green: #5E8D5A;
+  --erp-bg: #f8fafc;
+  --erp-surface: #ffffff;
+  --erp-border: #e2e8f0;
+  --erp-border-strong: #cbd5e1;
+  --erp-text: #0f172a;
+  --erp-muted: #64748b;
+  --erp-primary: #1d4ed8;
+  --erp-primary-dark: #1e40af;
+  --erp-navy: #0f172a;
+  --erp-success: #059669;
+  --erp-success-bg: #ecfdf5;
+  --erp-warning: #d97706;
+  --erp-warning-bg: #fffbeb;
+  --erp-danger: #dc2626;
+  --erp-danger-bg: #fef2f2;
+  --erp-radius: 12px;
 }
 
-body {
-  background-color: var(--bg) !important;
-  color: var(--text) !important;
-  font-family: 'Cairo', sans-serif !important;
+/* 1. الخط والخلفية */
+html, body {
+  font-family: 'Cairo', system-ui, -apple-system, sans-serif !important;
+  background-color: var(--erp-bg) !important;
+  color: var(--erp-text);
+  -webkit-font-smoothing: antialiased;
 }
 
-.modal-backdrop {
-  background-color: rgba(15, 23, 42, 0.65) !important;
+/* 2. القائمة الجانبية (مضغوطة وواضحة) */
+aside {
+  background: var(--erp-surface) !important;
+  border-left: 1px solid var(--erp-border) !important;
+  box-shadow: none !important;
+  color: var(--erp-text) !important;
 }
 
-.card, .panel, .box, .nav-group-title {
-  border-color: var(--border);
+aside .nav-group-title {
+  color: var(--erp-muted) !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.3px;
+}
+
+.sidebar-item {
+  border-radius: 8px !important;
+  padding: 8px 12px !important;
+  margin-bottom: 2px;
+  color: #334155 !important;
+  font-weight: 600 !important;
+  transition: background-color 0.15s ease, color 0.15s ease !important;
+}
+
+.sidebar-item:hover {
+  background-color: #f1f5f9 !important;
+  color: var(--erp-text) !important;
+  transform: none !important;
 }
 
 .sidebar-item.active {
-  background-color: #243B4A !important;
-  color: #FFFFFF !important;
-  box-shadow: 0 4px 12px rgba(36, 59, 74, 0.28) !important;
+  background-color: #eff6ff !important;
+  color: var(--erp-primary) !important;
+  border-right: 3px solid var(--erp-primary) !important;
+  box-shadow: none !important;
 }
 
-.nav-btn.active {
-  color: #E3644B !important;
+/* 3. الهيدر والكروت (حدود دقيقة بدون ظلال ثقيلة) */
+header {
+  background: var(--erp-surface) !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: var(--erp-radius) !important;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04) !important;
 }
 
-.nav-btn.active span.icon-bg {
-  background-color: #FCECE8 !important;
+section .bg-white {
+  background-color: var(--erp-surface) !important;
+  border: 1px solid var(--erp-border) !important;
+  border-radius: var(--erp-radius) !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03) !important;
+}
+
+/* 4. حقول الإدخال */
+input:not([type="checkbox"]):not([type="radio"]),
+select,
+textarea {
+  border: 1px solid var(--erp-border-strong) !important;
+  border-radius: 8px !important;
+  background-color: #ffffff;
+  font-size: 13.5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+input:not([type="checkbox"]):not([type="radio"]):focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--erp-primary) !important;
+  box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12) !important;
+}
+
+/* 5. جداول الفواتير والبيانات (ستايل ERP النظيف) */
+table {
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+table thead tr {
+  background-color: #f8fafc !important;
+}
+
+table thead th {
+  color: var(--erp-muted) !important;
+  font-weight: 700 !important;
+  font-size: 12px !important;
+  text-transform: uppercase;
+  border-top: 1px solid var(--erp-border) !important;
+  border-bottom: 1px solid var(--erp-border) !important;
+  padding: 10px 14px !important;
+}
+
+table tbody tr {
+  transition: background-color 0.12s ease;
+}
+
+table tbody tr:hover {
+  background-color: #f8fafc !important;
+}
+
+table tbody td {
+  border-bottom: 1px solid #f1f5f9 !important;
+  padding: 12px 14px !important;
+  font-size: 13.5px;
+  color: var(--erp-text);
+}
+
+/* 6. شارات حالات الفواتير (Badges) */
+.badge-paid {
+  background-color: var(--erp-success-bg) !important;
+  color: var(--erp-success) !important;
+  border: 1px solid #a7f3d0;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-pending {
+  background-color: var(--erp-warning-bg) !important;
+  color: var(--erp-warning) !important;
+  border: 1px solid #fde68a;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.badge-overdue {
+  background-color: var(--erp-danger-bg) !important;
+  color: var(--erp-danger) !important;
+  border: 1px solid #fecaca;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* 7. الأزرار */
+button {
+  border-radius: 8px;
+  font-weight: 600;
+  transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+/* 8. شريط تمرير رفيع */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
