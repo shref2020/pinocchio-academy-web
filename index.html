@@ -2015,7 +2015,10 @@ body.theme-dark {
         const el = document.getElementById(id);
         if (el) el.innerHTML = bOpts || '<option value="">لا توجد فروع نشطة</option>';
       });
-      document.getElementById('new-user-branch').innerHTML = `<option value="">-- كل الفروع --</option>` + bOpts;
+      const newUserBranchEl = document.getElementById('new-user-branch');
+      if (newUserBranchEl) {
+        newUserBranchEl.innerHTML = `<option value="">-- كل الفروع --</option>` + bOpts;
+      }
 
       const cOpts = classroomsList.map(c => `<option value="${c.id}">${c.name_ar} (${c.branches?.name_ar || ''})</option>`).join('');
       document.getElementById('child-classroom').innerHTML = `<option value="">-- بدون فصل --</option>` + cOpts;
