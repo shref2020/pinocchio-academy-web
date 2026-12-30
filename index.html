@@ -539,6 +539,7 @@ body.dark-mode {
             <thead class="bg-slate-50 text-slate-600">
               <tr>
                 <th class="p-3">الكود</th>
+                <th class="p-3">الصورة</th>
                 <th class="p-3">اسم الطفل</th>
                 <th class="p-3">الفرع / الفصل</th>
                 <th class="p-3">هاتف ولي الأمر</th>
@@ -2006,6 +2007,7 @@ body.dark-mode {
             return `
             <tr class="${isArchived ? 'bg-slate-50/80 text-slate-500' : ''}">
               <td class="p-3 font-mono text-xs">${c.student_code}</td>
+              <td class="p-3"><img src="${c.photo_url || './logo.png'}" alt="${c.full_name}" class="w-10 h-10 rounded-full object-cover border border-sky-200 bg-white" onerror="this.onerror=null;this.src='./logo.png';" /></td>
               <td class="p-3 font-bold">${c.full_name} ${isArchived ? '<span class="mr-1 bg-amber-100 text-amber-800 text-[10px] px-2 py-0.5 rounded-md">مؤرشف</span>' : ''}</td>
               <td class="p-3">${c.branches?.name_ar || '-'} <span class="text-xs text-slate-400">(${c.classrooms?.name_ar || 'بدون فصل'})</span></td>
               <td class="p-3 text-xs">${c.father_phone || c.mother_phone || '-'}</td>
@@ -2023,7 +2025,7 @@ body.dark-mode {
               </td>
             </tr>`;
           }).join('')
-        : `<tr><td colspan="7" class="p-4 text-center text-slate-400">لا يوجد أطفال مطابقون</td></tr>`;
+        : `<tr><td colspan="8" class="p-4 text-center text-slate-400">لا يوجد أطفال مطابقون</td></tr>`;
     }
 
     function startEditChild(id) {
