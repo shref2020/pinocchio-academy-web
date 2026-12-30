@@ -473,11 +473,17 @@ body.dark-mode {
       <!-- ==================== 3. شؤون الأطفال: ملفات الأطفال (كامل) ==================== -->
       <section id="tab-children" class="tab-content hidden space-y-5">
         <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-          <div class="flex justify-between items-center mb-4">
-            <h3 id="child-form-title" class="font-extrabold text-slate-800">➕ إضافة ملف طفل جديد</h3>
-            <button type="button" id="cancel-child-edit-btn" onclick="cancelChildEdit()" class="hidden bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded-lg text-xs font-bold">✕ إلغاء التعديل</button>
+          <div class="flex justify-between items-center gap-2">
+            <button type="button" onclick="toggleChildForm(true)" class="flex items-center gap-2.5 text-right group">
+              <span id="child-form-plus-btn" class="w-9 h-9 rounded-xl bg-sky-700 group-hover:bg-sky-800 text-white flex items-center justify-center text-xl font-extrabold leading-none transition">+</span>
+              <h3 id="child-form-title" class="font-extrabold text-slate-800">إضافة ملف طفل جديد</h3>
+            </button>
+            <div class="flex items-center gap-2">
+              <button type="button" id="toggle-child-form-btn" onclick="toggleChildForm()" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 px-3 py-1 rounded-lg text-xs font-bold">فتح النموذج</button>
+              <button type="button" id="cancel-child-edit-btn" onclick="cancelChildEdit()" class="hidden bg-red-100 hover:bg-red-200 text-red-700 px-3 py-1 rounded-lg text-xs font-bold">✕ إلغاء التعديل</button>
+            </div>
           </div>
-          <form id="add-child-form" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+          <form id="add-child-form" class="hidden grid-cols-1 md:grid-cols-4 gap-3 text-sm mt-4 pt-4 border-t border-slate-100">
             <input type="hidden" id="child-edit-id" value="" />
             <!-- البيانات الأساسية -->
             <input type="text" id="child-name" required placeholder="اسم الطفل بالكامل *" class="border rounded-xl px-3 py-2" />
@@ -2028,6 +2034,20 @@ body.dark-mode {
         : `<tr><td colspan="8" class="p-4 text-center text-slate-400">لا يوجد أطفال مطابقون</td></tr>`;
     }
 
+
+    function toggleChildForm(forceOpen = null) {
+      const form = document.getElementById('add-child-form');
+      const plusBtn = document.getElementById('child-form-plus-btn');
+      const toggleBtn = document.getElementById('toggle-child-form-btn');
+      if (!form) return;
+      const isHidden = form.classList.contains('hidden');
+      const shouldOpen = forceOpen === true ? true : (forceOpen === false ? false : isHidden);
+      form.classList.toggle('hidden', !shouldOpen);
+      form.classList.toggle('grid', shouldOpen);
+      if (plusBtn) plusBtn.textContent = shouldOpen ? '−' : '+';
+      if (toggleBtn) toggleBtn.textContent = shouldOpen ? 'إخفاء النموذج' : 'فتح النموذج';
+    }
+
     function startEditChild(id) {
       const c = childrenCache.find(x => x.id === id); if (!c) return;
       document.getElementById('child-edit-id').value = c.id;
@@ -2055,6 +2075,7 @@ body.dark-mode {
       document.getElementById('child-submit-btn').textContent = '💾 حفظ التعديلات';
       document.getElementById('child-submit-btn').className = 'md:col-span-4 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl py-2.5';
       document.getElementById('cancel-child-edit-btn').classList.remove('hidden');
+      toggleChildForm(true);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -2069,6 +2090,7 @@ body.dark-mode {
       const pImg = document.getElementById('child-photo-preview');
       if (pUrl) pUrl.value = '';
       if (pImg) pImg.src = './logo.png';
+      toggleChildForm(false);
     }
 
     document.getElementById('add-child-form').addEventListener('submit', async (e) => {
