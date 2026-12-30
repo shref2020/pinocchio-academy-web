@@ -484,6 +484,7 @@ body.dark-mode {
             </div>
           </div>
           <form id="add-child-form" class="hidden grid-cols-1 md:grid-cols-4 gap-3 text-sm mt-4 pt-4 border-t border-slate-100">
+            <div id="child-auto-meta" class="md:col-span-4 flex flex-wrap items-center justify-between gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-600"><span>⚡ يتم توليد الكود والتاريخ والوقت تلقائياً</span><span id="child-live-clock" class="font-mono font-bold text-sky-900"></span></div>
             <input type="hidden" id="child-edit-id" value="" />
             <!-- البيانات الأساسية -->
             <input type="text" id="child-name" required placeholder="اسم الطفل بالكامل *" class="border rounded-xl px-3 py-2" />
@@ -1052,40 +1053,176 @@ body.dark-mode {
 
       <!-- ==================== 16. المستخدمون والصلاحيات ==================== -->
       <section id="tab-users" class="tab-content hidden space-y-6">
-        <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
-          <h3 class="font-extrabold text-slate-800 mb-3">➕ إنشاء حساب مستخدم جديد</h3>
-          <form id="add-user-form" class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
-            <input type="text" id="new-user-name" required placeholder="الاسم بالكامل *" class="border rounded-xl px-3 py-2" />
-            <input type="email" id="new-user-email" required placeholder="البريد الإلكتروني *" class="border rounded-xl px-3 py-2" />
-            <input type="password" id="new-user-password" required minlength="6" placeholder="كلمة المرور (6 أحرف فأكثر) *" class="border rounded-xl px-3 py-2" />
-            <input type="text" id="new-user-phone" placeholder="رقم الهاتف (اختياري)" class="border rounded-xl px-3 py-2" />
-            <select id="new-user-role" class="border rounded-xl px-3 py-2">
-              <option value="teacher">معلمة (teacher)</option>
-              <option value="supervisor">مشرفة (supervisor)</option>
-              <option value="branch_manager">مديرة فرع (branch_manager)</option>
-              <option value="accountant">محاسب (accountant)</option>
-              <option value="parent">ولي أمر (parent)</option>
-              <option value="super_admin">إدارة عامة (super_admin)</option>
-            </select>
-            <select id="new-user-branch" class="border rounded-xl px-3 py-2"></select>
-            <button type="submit" id="add-user-btn" class="md:col-span-3 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2.5">+ إنشاء الحساب وحفظ الصلاحية</button>
-          </form>
+        <!-- شريط العنوان والإحصائيات على نمط إدارة الفريق والصلاحيات -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-sky-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-extrabold text-sky-950 text-lg">🛡️ إدارة الفريق والصلاحيات</h3>
+              <p class="text-xs text-slate-500 mt-0.5">أضف موظفي المنشأة وحدد صلاحيات كل حساب والقاعات والفروع المسموح بها.</p>
+            </div>
+            <button type="button" onclick="openTeamStaffModal()" class="no-print bg-sky-700 hover:bg-sky-800 text-white px-4 py-2.5 rounded-xl text-xs font-extrabold">
+              + إضافة موظف محلي
+            </button>
+          </div>
+
+          <!-- كروت الإحصائيات والفلاتر -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 flex items-center justify-between">
+              <div><p class="text-xs font-bold text-slate-500">مسؤولون</p><p id="team-kpi-admins" class="text-2xl font-extrabold text-amber-600 mt-1">0</p></div>
+              <span class="text-2xl">👑</span>
+            </div>
+            <div class="rounded-2xl border border-sky-200 bg-sky-50/40 p-4 flex items-center justify-between">
+              <div><p class="text-xs font-bold text-slate-500">موظفون</p><p id="team-kpi-staff" class="text-2xl font-extrabold text-sky-800 mt-1">0</p></div>
+              <span class="text-2xl">👥</span>
+            </div>
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/40 p-4 flex items-center justify-between">
+              <div><p class="text-xs font-bold text-slate-500">حسابات مفعلة</p><p id="team-kpi-active" class="text-2xl font-extrabold text-emerald-700 mt-1">0</p></div>
+              <span class="text-2xl">✅</span>
+            </div>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <button type="button" id="team-filter-all" onclick="setTeamFilter('all')" class="erp-filter-btn active">الكل</button>
+            <button type="button" id="team-filter-admins" onclick="setTeamFilter('admins')" class="erp-filter-btn">المديرون</button>
+            <button type="button" id="team-filter-staff" onclick="setTeamFilter('staff')" class="erp-filter-btn">الموظفون</button>
+            <button type="button" id="team-filter-active" onclick="setTeamFilter('active')" class="erp-filter-btn">النشطون</button>
+          </div>
         </div>
 
+        <!-- جدول الفريق والصلاحيات -->
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
           <h3 class="font-extrabold text-slate-800 mb-3">🔐 المستخدمون المسجلون وصلاحياتهم</h3>
           <table class="w-full text-sm text-right">
             <thead class="bg-slate-50 text-slate-600">
-              <tr><th class="p-3">الاسم</th><th class="p-3">البريد / الهاتف</th><th class="p-3">الصلاحية (Role)</th><th class="p-3">الفرع</th><th class="p-3 no-print">حفظ</th></tr>
+              <tr>
+                <th class="p-3">الاسم / المعرف</th>
+                <th class="p-3">النوع والحالة</th>
+                <th class="p-3">الصلاحية (Role)</th>
+                <th class="p-3">الفروع المسموحة</th>
+                <th class="p-3">الصلاحيات المفعلة</th>
+                <th class="p-3 no-print">إجراءات</th>
+              </tr>
             </thead>
             <tbody id="users-table-body" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
 
-    
       <!-- ==================== 17. مركز التقارير الاحترافية والتصدير ==================== -->
       <section id="tab-analytics-reports" class="tab-content hidden space-y-5">
+        <!-- ==================== التقارير العامة (نمط Q-on) ==================== -->
+        <div id="qon-general-reports-card" class="bg-white p-5 rounded-2xl shadow-sm border border-sky-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-extrabold text-sky-950 text-base">📊 التقارير العامة (إيرادات، جلسات، مخزون، رواتب، متأخرات)</h3>
+              <p class="text-xs text-slate-500 mt-0.5">فلاتر فورية (يومي / شهري / سنوي / من إلى) + كروت الملخص + قوائم تفصيلية قابلة للطي + تصدير واتساب وطباعة PDF.</p>
+            </div>
+            <div class="no-print flex flex-wrap items-center gap-1.5 text-xs font-extrabold">
+              <button type="button" id="qon-mode-daily" onclick="setQonReportMode('daily')" class="erp-filter-btn">يومي</button>
+              <button type="button" id="qon-mode-monthly" onclick="setQonReportMode('monthly')" class="erp-filter-btn active">شهري</button>
+              <button type="button" id="qon-mode-yearly" onclick="setQonReportMode('yearly')" class="erp-filter-btn">سنوي</button>
+              <button type="button" id="qon-mode-range" onclick="setQonReportMode('range')" class="erp-filter-btn">من إلى</button>
+            </div>
+          </div>
+
+          <div class="no-print flex flex-wrap items-center gap-2 text-xs">
+            <button type="button" onclick="setQonReportToday()" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 px-3 py-2 rounded-xl font-extrabold">📅 اليوم</button>
+            <div id="qon-period-banner" class="flex-1 min-w-[240px] bg-sky-900 text-white px-4 py-2 rounded-xl font-extrabold text-center">
+              شهري: 1/12/2026 إلى 31/12/2026
+            </div>
+            <div id="qon-custom-range" class="hidden flex items-center gap-2">
+              <input type="date" id="qon-from" onchange="loadQonGeneralReports()" class="border rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+              <input type="date" id="qon-to" onchange="loadQonGeneralReports()" class="border rounded-xl px-2.5 py-1.5 text-xs font-bold" />
+            </div>
+          </div>
+
+          <!-- 8 كروت ملخص بنفس توزيع Q-on -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+            <div class="rounded-2xl border border-sky-100 bg-sky-50/40 p-4">
+              <div class="flex items-center justify-between text-sky-700 text-xs font-extrabold"><span>إيرادات الطلاب</span><span>👥</span></div>
+              <p id="qon-kpi-students-rev" class="text-xl font-extrabold text-sky-800 mt-2">0.00 ج.م</p>
+            </div>
+            <div class="rounded-2xl border border-amber-100 bg-amber-50/40 p-4">
+              <div class="flex items-center justify-between text-amber-700 text-xs font-extrabold"><span>حجز الجلسات</span><span>🙂</span></div>
+              <p id="qon-kpi-sessions-rev" class="text-xl font-extrabold text-amber-600 mt-2">0.00 ج.م</p>
+            </div>
+            <div class="rounded-2xl border border-slate-200 bg-slate-50/60 p-4">
+              <div class="flex items-center justify-between text-slate-700 text-xs font-extrabold"><span>دخل المخزن</span><span>🏪</span></div>
+              <p id="qon-kpi-inventory-rev" class="text-xl font-extrabold text-slate-800 mt-2">0.00 ج.م</p>
+            </div>
+            <div class="rounded-2xl border border-rose-100 bg-rose-50/40 p-4">
+              <div class="flex items-center justify-between text-rose-700 text-xs font-extrabold"><span>مصروفات المعلمين</span><span>🎓</span></div>
+              <p id="qon-kpi-teachers-exp" class="text-xl font-extrabold text-rose-600 mt-2">0.00 ج.م</p>
+            </div>
+
+            <div class="rounded-2xl border border-stone-200 bg-stone-50/50 p-4">
+              <div class="flex items-center justify-between text-stone-700 text-xs font-extrabold"><span>مصروفات الحضانة</span><span>🧾</span></div>
+              <p id="qon-kpi-nursery-exp" class="text-xl font-extrabold text-stone-800 mt-2">0.00 ج.م</p>
+            </div>
+            <div class="rounded-2xl border border-emerald-100 bg-emerald-50/40 p-4">
+              <div class="flex items-center justify-between text-emerald-700 text-xs font-extrabold"><span>صافي الربح</span><span>👛</span></div>
+              <p id="qon-kpi-net-profit" class="text-xl font-extrabold text-emerald-700 mt-2">0.00 ج.م</p>
+            </div>
+            <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4">
+              <div class="flex items-center justify-between text-amber-700 text-xs font-extrabold"><span>عدد المتأخرات</span><span>⚠️</span></div>
+              <p id="qon-kpi-overdue-count" class="text-xl font-extrabold text-amber-600 mt-2">0 طالب</p>
+            </div>
+            <div class="rounded-2xl border border-red-100 bg-red-50/40 p-4">
+              <div class="flex items-center justify-between text-red-700 text-xs font-extrabold"><span>إجمالي المتأخرات</span><span>📋</span></div>
+              <p id="qon-kpi-overdue-total" class="text-xl font-extrabold text-red-600 mt-2">0.00 ج.م</p>
+            </div>
+          </div>
+
+          <!-- أزرار تنزيل PDF وإرسال واتساب -->
+          <div class="no-print flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="printQonGeneralReportPDF()" class="bg-slate-900 hover:bg-slate-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold">⬇️ تنزيل PDF</button>
+            <button type="button" onclick="shareQonGeneralReportWhatsApp()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">💬 إرسال واتساب</button>
+          </div>
+
+          <!-- 5 أقسام تفصيلية قابلة للطي -->
+          <div class="space-y-2.5" id="qon-accordions">
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleQonAcc('students')" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-sky-50/60 text-right">
+                <div><p class="font-extrabold text-slate-900 text-sm">👥 إيرادات الطلاب</p><p id="qon-sub-students" class="text-[11px] text-slate-500">لا توجد بيانات</p></div>
+                <span id="qon-arr-students" class="text-slate-500 font-bold">⌄</span>
+              </button>
+              <div id="qon-body-students" class="hidden p-3 bg-white overflow-x-auto text-xs"></div>
+            </div>
+
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleQonAcc('sessions')" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-sky-50/60 text-right">
+                <div><p class="font-extrabold text-slate-900 text-sm">🙂 حجز الجلسات</p><p id="qon-sub-sessions" class="text-[11px] text-slate-500">لا توجد بيانات</p></div>
+                <span id="qon-arr-sessions" class="text-slate-500 font-bold">⌄</span>
+              </button>
+              <div id="qon-body-sessions" class="hidden p-3 bg-white overflow-x-auto text-xs"></div>
+            </div>
+
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleQonAcc('inventory')" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-sky-50/60 text-right">
+                <div><p class="font-extrabold text-slate-900 text-sm">🏪 دخل المخزن</p><p id="qon-sub-inventory" class="text-[11px] text-slate-500">لا توجد بيانات</p></div>
+                <span id="qon-arr-inventory" class="text-slate-500 font-bold">⌄</span>
+              </button>
+              <div id="qon-body-inventory" class="hidden p-3 bg-white overflow-x-auto text-xs"></div>
+            </div>
+
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleQonAcc('teachers')" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-sky-50/60 text-right">
+                <div><p class="font-extrabold text-slate-900 text-sm">🎓 مصروفات المعلمين</p><p id="qon-sub-teachers" class="text-[11px] text-slate-500">لا توجد بيانات</p></div>
+                <span id="qon-arr-teachers" class="text-slate-500 font-bold">⌄</span>
+              </button>
+              <div id="qon-body-teachers" class="hidden p-3 bg-white overflow-x-auto text-xs"></div>
+            </div>
+
+            <div class="border border-slate-200 rounded-2xl overflow-hidden">
+              <button type="button" onclick="toggleQonAcc('nursery')" class="w-full flex items-center justify-between px-4 py-3 bg-slate-50 hover:bg-sky-50/60 text-right">
+                <div><p class="font-extrabold text-slate-900 text-sm">🧾 مصروفات الحضانة</p><p id="qon-sub-nursery" class="text-[11px] text-slate-500">لا توجد بيانات</p></div>
+                <span id="qon-arr-nursery" class="text-slate-500 font-bold">⌄</span>
+              </button>
+              <div id="qon-body-nursery" class="hidden p-3 bg-white overflow-x-auto text-xs"></div>
+            </div>
+          </div>
+        </div>
+
         <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-slate-100 space-y-4">
           <div class="grid grid-cols-1 md:grid-cols-5 gap-3 text-sm items-end">
             <div class="md:col-span-2">
@@ -2053,13 +2190,14 @@ body.dark-mode {
       form.classList.toggle('grid', shouldOpen);
       if (plusBtn) plusBtn.textContent = shouldOpen ? '−' : '+';
       if (toggleBtn) toggleBtn.textContent = shouldOpen ? 'إخفاء النموذج' : 'فتح النموذج';
+      if (shouldOpen) { applyAutoDateTimeDefaults(false); generateNextChildCode(false); }
     }
 
 
     function getNextSequentialCode(existingCodes, prefix, startNum = 101, padLen = 3) {
       const used = new Set((existingCodes || []).map(c => String(c || '').trim().toUpperCase()));
       let maxNum = startNum - 1;
-      const pattern = new RegExp('^' + prefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + '[-_]?(\d+)$', 'i');
+      const pattern = new RegExp('^' + prefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + '[-_]?' + String.fromCharCode(92) + 'd+$', 'i');
       used.forEach(code => {
         const m = code.match(pattern);
         if (m) {
@@ -2179,7 +2317,7 @@ body.dark-mode {
         : await sb.from('children').insert(payload);
       if (checkErr(error, 'حفظ الطفل')) return;
       showToast(editId ? 'تم حفظ تعديلات الطفل ✅' : 'تم حفظ ملف الطفل ✅');
-      cancelChildEdit(); loadChildren();
+      cancelChildEdit(); await loadChildren(); generateNextChildCode(true);
     });
 
     async function archiveChild(id) {
@@ -2506,7 +2644,7 @@ body.dark-mode {
         : await sb.from('employees').insert(payload);
       if (checkErr(error, 'حفظ الموظف')) return;
       showToast(editId ? 'تم تحديث بيانات الموظف ✅' : 'تم إضافة الموظف ✅');
-      cancelEmpEdit(); loadEmployees();
+      cancelEmpEdit(); await loadEmployees(); generateNextEmpCode(true);
     });
 
     function openEmpModal(id) {
@@ -3192,51 +3330,254 @@ body.dark-mode {
       showToast('تم إرسال الإشعار بنجاح 🔔'); e.target.reset();
     });
 
-    // ==================== 16. المستخدمون والصلاحيات ====================
-    async function loadUsersTab() {
-      await loadCoreLists();
-      const roles = ['super_admin', 'branch_manager', 'accountant', 'teacher', 'supervisor', 'parent'];
-      document.getElementById('users-table-body').innerHTML = profilesList.map(u => `
-        <tr>
-          <td class="p-3 font-bold">${u.full_name}</td>
-          <td class="p-3 text-xs">${u.email || '-'} ${u.phone ? `<br><span class="text-slate-400">${u.phone}</span>` : ''}</td>
-          <td class="p-3"><select id="role-${u.id}" class="border rounded-lg px-2 py-1 text-xs">${roles.map(r => `<option value="${r}" ${u.role === r ? 'selected' : ''}>${r}</option>`).join('')}</select></td>
-          <td class="p-3"><select id="branch-${u.id}" class="border rounded-lg px-2 py-1 text-xs"><option value="">-- كل الفروع --</option>${branchesList.map(b => `<option value="${b.id}" ${u.branch_id === b.id ? 'selected' : ''}>${b.name_ar}</option>`).join('')}</select></td>
-          <td class="p-3 no-print"><button onclick="saveUserRole('${u.id}')" class="bg-blue-900 text-white px-3 py-1 rounded-lg text-xs font-bold">حفظ</button></td>
-        </tr>`).join('');
+    // ==================== 16. المستخدمون والصلاحيات (نمط Q-on) ====================
+    const PERMISSION_DEFS = [
+      { key: 'dashboard', label: 'الرئيسية', tabs: ['dashboard'] },
+      { key: 'activity_log', label: 'سجل الحركات', tabs: ['audit-logs'] },
+      { key: 'view_students', label: 'عرض الطلاب', tabs: ['children'] },
+      { key: 'manage_rooms', label: 'إدارة القاعات', tabs: ['branches'] },
+      { key: 'view_inventory', label: 'عرض المخزن', tabs: ['inventory'] },
+      { key: 'manage_inventory', label: 'إدارة المخزن', tabs: ['inventory', 'finance'] },
+      { key: 'settings_access', label: 'الدخول إلى الإعدادات', tabs: ['branches', 'notifications'] },
+      { key: 'manage_users', label: 'إدارة المستخدمين', tabs: ['users'] },
+      { key: 'parent_comms', label: 'التواصل مع أولياء الأمور', tabs: ['notifications', 'quick-comms', 'engagement'] },
+      { key: 'live_stream', label: 'إدارة البث المباشر', tabs: ['birthdays'] },
+      { key: 'cards', label: 'البطاقات', tabs: ['quick-comms', 'pickup'] },
+      { key: 'qr_tools', label: 'أدوات QR', tabs: ['child-attendance', 'emp-attendance', 'pickup'] },
+      { key: 'invoices_finance', label: 'الفواتير والتحصيل', tabs: ['invoices', 'finance', 'analytics-reports'] },
+      { key: 'payroll_hr', label: 'الموظفون والرواتب', tabs: ['employees', 'payrolls', 'leaves'] }
+    ];
+
+    const PERM_PRESETS = {
+      view_only: ['dashboard', 'view_students', 'view_inventory'],
+      collections: ['dashboard', 'view_students', 'invoices_finance', 'qr_tools'],
+      students_mgmt: ['dashboard', 'view_students', 'manage_rooms', 'parent_comms', 'cards', 'qr_tools'],
+      full: PERMISSION_DEFS.map(p => p.key)
+    };
+
+    let teamFilterMode = 'all';
+    let teamPermsStore = JSON.parse(localStorage.getItem('pinocchio_team_perms_v1') || '{}');
+
+    function saveTeamPermsStore() {
+      localStorage.setItem('pinocchio_team_perms_v1', JSON.stringify(teamPermsStore));
     }
 
-    document.getElementById('add-user-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const btn = document.getElementById('add-user-btn');
-      btn.disabled = true; btn.textContent = 'جاري إنشاء الحساب...';
-      const full_name = document.getElementById('new-user-name').value.trim();
-      const email = document.getElementById('new-user-email').value.trim();
-      const password = document.getElementById('new-user-password').value;
-      const phone = document.getElementById('new-user-phone').value.trim() || null;
-      const role = document.getElementById('new-user-role').value;
-      const branch_id = document.getElementById('new-user-branch').value || null;
+    function getUserPermConfig(u) {
+      const saved = teamPermsStore[u.id];
+      if (saved) return saved;
+      const isAdmin = u.role === 'super_admin' || u.role === 'branch_manager';
+      return {
+        account_type: isAdmin ? 'admin' : (u.role || 'staff'),
+        is_active: u.is_active !== false,
+        private_site: false,
+        private_slug: '',
+        permissions: isAdmin ? PERM_PRESETS.full : (u.role === 'accountant' ? PERM_PRESETS.collections : PERM_PRESETS.view_only),
+        allowed_rooms: [],
+        allowed_branches: u.branch_id ? [u.branch_id] : []
+      };
+    }
 
-      const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data, error } = await tempSb.auth.signUp({ email, password, options: { data: { full_name, phone, role } } });
-      btn.disabled = false; btn.textContent = '+ إنشاء الحساب وحفظ الصلاحية';
-      if (checkErr(error, 'إنشاء مستخدم')) return;
+    function setTeamFilter(mode) {
+      teamFilterMode = mode;
+      ['all', 'admins', 'staff', 'active'].forEach(k => {
+        const el = document.getElementById(`team-filter-${k}`);
+        if (el) el.classList.toggle('active', k === mode);
+      });
+      renderUsersTable();
+    }
 
-      if (data?.user?.id) {
-        const { error: profErr } = await sb.from('profiles').upsert({ id: data.user.id, full_name, email, phone, role, branch_id, is_active: true });
-        if (checkErr(profErr, 'حفظ الصلاحية')) return;
+    function renderPermissionsGrid(selectedKeys = []) {
+      const set = new Set(selectedKeys || []);
+      const grid = document.getElementById('tsm-permissions-grid');
+      if (!grid) return;
+      grid.innerHTML = PERMISSION_DEFS.map(p => `
+        <label class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 hover:bg-sky-50/70 cursor-pointer">
+          <span class="text-xs font-bold text-slate-800">${p.label}</span>
+          <input type="checkbox" name="tsm-perm" value="${p.key}" ${set.has(p.key) ? 'checked' : ''} class="w-4 h-4 accent-sky-700" />
+        </label>
+      `).join('');
+    }
+
+    function renderRoomsAndBranchesPickers(selectedRooms = [], selectedBranches = []) {
+      const roomSet = new Set(selectedRooms || []);
+      const brSet = new Set(selectedBranches || []);
+
+      const roomsBox = document.getElementById('tsm-rooms-list');
+      if (roomsBox) {
+        roomsBox.innerHTML = classroomsList.length
+          ? classroomsList.map(c => `
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-bold cursor-pointer">
+                <input type="checkbox" name="tsm-room" value="${c.id}" ${roomSet.has(c.id) ? 'checked' : ''} class="w-3.5 h-3.5 accent-sky-700" />
+                <span>${c.name_ar}</span>
+              </label>
+            `).join('')
+          : '<p class="text-xs text-slate-400">لا توجد قاعات مضافة حالياً.</p>';
       }
-      showToast('تم إنشاء حساب المستخدم بنجاح ✅'); e.target.reset(); loadUsersTab();
+
+      const brBox = document.getElementById('tsm-branches-list');
+      if (brBox) {
+        brBox.innerHTML = branchesList.length
+          ? branchesList.map(b => `
+              <label class="flex items-center gap-2 px-3 py-2 rounded-xl border border-slate-200 bg-white text-xs font-bold cursor-pointer">
+                <input type="checkbox" name="tsm-branch" value="${b.id}" ${brSet.has(b.id) ? 'checked' : ''} class="w-4 h-4 accent-sky-700" />
+                <span>${b.name_ar}</span>
+              </label>
+            `).join('')
+          : '<p class="text-xs text-slate-400">لا توجد فروع مسجلة.</p>';
+      }
+    }
+
+    function togglePrivateSiteSlug() {
+      const checked = !!document.getElementById('tsm-private-site')?.checked;
+      document.getElementById('tsm-private-slug-wrap')?.classList.toggle('hidden', !checked);
+    }
+
+    function applyPermPreset(presetKey) {
+      renderPermissionsGrid(PERM_PRESETS[presetKey] || []);
+    }
+
+    function openTeamStaffModal(userId = null) {
+      const u = userId ? profilesList.find(x => x.id === userId) : null;
+      const cfg = u ? getUserPermConfig(u) : {
+        account_type: 'staff',
+        is_active: true,
+        private_site: false,
+        private_slug: '',
+        permissions: ['dashboard', 'view_students', 'qr_tools'],
+        allowed_rooms: [],
+        allowed_branches: []
+      };
+
+      document.getElementById('tsm-edit-id').value = u ? u.id : '';
+      document.getElementById('tsm-title').textContent = u ? `تعديل صلاحيات: ${u.full_name}` : 'إضافة موظف محلي';
+      document.getElementById('tsm-display-name').value = u ? (u.full_name || '') : '';
+      document.getElementById('tsm-username').value = u ? (u.email || u.phone || '') : '';
+      document.getElementById('tsm-username').disabled = !!u;
+      document.getElementById('tsm-password').value = '';
+      document.getElementById('tsm-password').required = !u;
+      document.getElementById('tsm-account-type').value = cfg.account_type || (u?.role === 'super_admin' ? 'admin' : (u?.role || 'staff'));
+      document.getElementById('tsm-is-active').checked = cfg.is_active !== false;
+      document.getElementById('tsm-private-site').checked = !!cfg.private_site;
+      document.getElementById('tsm-private-slug').value = cfg.private_slug || '';
+      togglePrivateSiteSlug();
+
+      renderPermissionsGrid(cfg.permissions || []);
+      renderRoomsAndBranchesPickers(cfg.allowed_rooms || [], cfg.allowed_branches || (u?.branch_id ? [u.branch_id] : []));
+      document.getElementById('team-staff-modal').classList.remove('hidden');
+    }
+
+    function closeTeamStaffModal() {
+      document.getElementById('team-staff-modal').classList.add('hidden');
+    }
+
+    document.getElementById('team-staff-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('tsm-submit-btn');
+      btn.disabled = true; btn.textContent = 'جاري الحفظ...';
+
+      const editId = document.getElementById('tsm-edit-id').value;
+      const full_name = document.getElementById('tsm-display-name').value.trim();
+      const username = document.getElementById('tsm-username').value.trim();
+      const password = document.getElementById('tsm-password').value;
+      const accountType = document.getElementById('tsm-account-type').value;
+      const is_active = document.getElementById('tsm-is-active').checked;
+      const private_site = document.getElementById('tsm-private-site').checked;
+      const private_slug = document.getElementById('tsm-private-slug').value.trim();
+
+      const perms = Array.from(document.querySelectorAll('input[name="tsm-perm"]:checked')).map(x => x.value);
+      const rooms = Array.from(document.querySelectorAll('input[name="tsm-room"]:checked')).map(x => x.value);
+      const branches = Array.from(document.querySelectorAll('input[name="tsm-branch"]:checked')).map(x => x.value);
+
+      const roleMap = {
+        admin: 'super_admin',
+        staff: 'teacher',
+        accountant: 'accountant',
+        teacher: 'teacher',
+        supervisor: 'supervisor'
+      };
+      const role = roleMap[accountType] || 'teacher';
+      const primaryBranch = branches[0] || null;
+
+      if (editId) {
+        const { error } = await sb.from('profiles').update({ full_name, role, branch_id: primaryBranch, is_active }).eq('id', editId);
+        btn.disabled = false; btn.textContent = 'حفظ التعديلات';
+        if (checkErr(error, 'تحديث الحساب')) return;
+        teamPermsStore[editId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
+        saveTeamPermsStore();
+        await logAudit('تعديل صلاحيات فريق', 'profiles', editId, { role, permsCount: perms.length, branches });
+        showToast('تم حفظ الصلاحيات بنجاح ✅');
+        closeTeamStaffModal();
+        loadUsersTab();
+        return;
+      }
+
+      const email = username.includes('@') ? username : `${username.replace(/\s+/g, '.')}@local.pinocchio`;
+      const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+      const { data, error } = await tempSb.auth.signUp({ email, password, options: { data: { full_name, role } } });
+      btn.disabled = false; btn.textContent = 'حفظ التعديلات';
+      if (checkErr(error, 'إنشاء حساب موظف')) return;
+
+      const newId = data?.user?.id;
+      if (newId) {
+        const { error: profErr } = await sb.from('profiles').upsert({ id: newId, full_name, email, role, branch_id: primaryBranch, is_active });
+        if (checkErr(profErr, 'حفظ ملف الموظف')) return;
+        teamPermsStore[newId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
+        saveTeamPermsStore();
+      }
+      await logAudit('إضافة موظف محلي', 'profiles', newId || null, { full_name, role, permsCount: perms.length });
+      showToast('تم إنشاء حساب الموظف وتحديد صلاحياته ✅');
+      closeTeamStaffModal();
+      loadUsersTab();
     });
 
-    async function saveUserRole(userId) {
-      const role = document.getElementById(`role-${userId}`).value;
-      const branch_id = document.getElementById(`branch-${userId}`).value || null;
-      const { error } = await sb.from('profiles').update({ role, branch_id }).eq('id', userId);
-      if (checkErr(error, 'تحديث الصلاحية')) return;
-      await logAudit('تعديل صلاحية مستخدم', 'profiles', userId, { role, branch_id }); showToast('تم حفظ الصلاحية ✅'); loadUsersTab();
+    function renderUsersTable() {
+      const admins = profilesList.filter(u => u.role === 'super_admin' || u.role === 'branch_manager');
+      const staff = profilesList.filter(u => !(u.role === 'super_admin' || u.role === 'branch_manager'));
+      const active = profilesList.filter(u => u.is_active !== false);
+
+      const kpiA = document.getElementById('team-kpi-admins');
+      const kpiS = document.getElementById('team-kpi-staff');
+      const kpiAc = document.getElementById('team-kpi-active');
+      if (kpiA) kpiA.textContent = admins.length;
+      if (kpiS) kpiS.textContent = staff.length;
+      if (kpiAc) kpiAc.textContent = active.length;
+
+      let list = profilesList;
+      if (teamFilterMode === 'admins') list = admins;
+      else if (teamFilterMode === 'staff') list = staff;
+      else if (teamFilterMode === 'active') list = active;
+
+      const brMap = Object.fromEntries(branchesList.map(b => [b.id, b.name_ar]));
+      const permLabelMap = Object.fromEntries(PERMISSION_DEFS.map(p => [p.key, p.label]));
+
+      document.getElementById('users-table-body').innerHTML = list.length
+        ? list.map(u => {
+            const cfg = getUserPermConfig(u);
+            const isAdmin = u.role === 'super_admin' || u.role === 'branch_manager';
+            const brNames = (cfg.allowed_branches?.length ? cfg.allowed_branches : (u.branch_id ? [u.branch_id] : []))
+              .map(id => brMap[id] || id).join('، ') || 'كل الفروع';
+            const permBadges = (cfg.permissions || []).slice(0, 4).map(k => `<span class="bg-sky-50 text-sky-900 border border-sky-200 px-2 py-0.5 rounded text-[10px] font-bold">${permLabelMap[k] || k}</span>`).join(' ');
+            const extraCount = (cfg.permissions || []).length > 4 ? `<span class="text-[10px] text-slate-400 font-bold">+${(cfg.permissions || []).length - 4}</span>` : '';
+
+            return `<tr>
+              <td class="p-3"><p class="font-bold text-slate-900">${u.full_name}</p><p class="text-[11px] text-slate-400">${u.email || u.phone || '-'}</p></td>
+              <td class="p-3 text-xs">
+                <span class="px-2 py-0.5 rounded font-extrabold ${isAdmin ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${isAdmin ? 'مدير' : 'موظف'}</span>
+                <span class="mr-1 text-[11px] font-bold ${u.is_active === false ? 'text-red-600' : 'text-emerald-700'}">${u.is_active === false ? 'معطل' : 'مفعل'}</span>
+              </td>
+              <td class="p-3 font-mono text-xs font-bold text-sky-900">${u.role}</td>
+              <td class="p-3 text-xs">${brNames}${cfg.private_site ? '<br><span class="text-amber-700 font-bold">🔗 موقع خاص</span>' : ''}</td>
+              <td class="p-3"><div class="flex flex-wrap gap-1">${permBadges}${extraCount}</div></td>
+              <td class="p-3 no-print"><button onclick="openTeamStaffModal('${u.id}')" class="bg-blue-900 hover:bg-blue-800 text-white px-3 py-1 rounded-lg text-xs font-bold">⚙️ صلاحيات</button></td>
+            </tr>`;
+          }).join('')
+        : '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد حسابات مطابقة</td></tr>';
     }
 
+    async function loadUsersTab() {
+      await loadCoreLists();
+      renderUsersTable();
+    }
 
     // ==================== 17. مركز التقارير الاحترافية والتصدير ====================
     async function generateAnalyticsReport() {
@@ -4051,34 +4392,7 @@ body.dark-mode {
           <div style="font-weight:800;font-size:14px;margin:4px 0">${c.full_name}</div>
           <div class="code">${c.student_code}</div>
           <div style="font-size:11px;color:#64748b">${c.classrooms?.name_ar || ''}</div>
-        </div>`).join('') + `<script>window.print()<\/script><script>
-function getCairoDateAndTime(){
-  const d = new Date();
-  const parts = new Intl.DateTimeFormat('en-CA',{
-    timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',
-    hour:'2-digit',minute:'2-digit',hour12:false
-  }).formatToParts(d);
-  const m = Object.fromEntries(parts.map(x=>[x.type,x.value]));
-  const hh = m.hour === '24' ? '00' : m.hour;
-  return { date: m.year + '-' + m.month + '-' + m.day, time: hh + ':' + m.minute };
-}
-function applyAutoDateTimeDefaults(force=false){
-  const {date,time} = getCairoDateAndTime();
-  ['child-att-date','emp-att-date','rep-date-to','emp-hire','leave-start','inv-due','autobill-due-date','leave-end'].forEach(id=>{
-    const el = document.getElementById(id);
-    if (el && (force || !el.value)) el.value = date;
-  });
-  const sh = document.getElementById('emp-shift-start');
-  if (sh && (force || !sh.value)) sh.value = time;
-  const clk = document.getElementById('child-live-clock');
-  if (clk) clk.textContent = date + ' • ' + time;
-}
-document.addEventListener('DOMContentLoaded',()=>{
-  applyAutoDateTimeDefaults(false);
-  setInterval(()=>applyAutoDateTimeDefaults(false),30000);
-});
-</script>
-</body></html>`);
+        </div>`).join('') + `<script>window.print()<\/script></body></html>`);
       w.document.close();
     }
 
@@ -4171,8 +4485,375 @@ document.addEventListener('DOMContentLoaded',()=>{
       return data?.publicUrl || existingUrl;
     }
 
-    checkSession();
+
+    function getCairoDateAndTime() {
+      const now = new Date();
+      const parts = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Africa/Cairo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+      }).formatToParts(now);
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      const date = `${map.year}-${map.month}-${map.day}`;
+      const hh = map.hour === '24' ? '00' : map.hour;
+      const time = `${hh}:${map.minute}`;
+      return { date, time };
+    }
+
+    function applyAutoDateTimeDefaults(force = false) {
+      const { date, time } = getCairoDateAndTime();
+      const dateIds = ['child-att-date', 'emp-att-date', 'rep-date-to', 'emp-hire', 'leave-start', 'inv-due', 'autobill-due-date'];
+      dateIds.forEach(id => {
+        const el = document.getElementById(id);
+        if (el && (force || !el.value)) el.value = date;
+      });
+      const leaveEnd = document.getElementById('leave-end');
+      if (leaveEnd && (force || !leaveEnd.value)) leaveEnd.value = date;
+
+      const shiftEl = document.getElementById('emp-shift-start');
+      if (shiftEl && (force || !shiftEl.value)) shiftEl.value = time;
+
+      const payMonth = document.getElementById('pay-month');
+      const payYear = document.getElementById('pay-year');
+      if (payMonth && (force || !payMonth.value)) payMonth.value = String(Number(date.split('-')[1]));
+      if (payYear && (force || !payYear.value)) payYear.value = date.split('-')[0];
+    }
+
+    function initAutoCodesAndDateTime() {
+      applyAutoDateTimeDefaults(false);
+      generateNextChildCode(false);
+      generateNextEmpCode(false);
+    }
+
+    initAutoCodesAndDateTime();
+
+    function updateLiveClockBadge() {
+      const { date, time } = getCairoDateAndTime();
+      const el = document.getElementById('child-live-clock');
+      if (el) el.textContent = `${date} • ${time}`;
+    }
+    setInterval(updateLiveClockBadge, 30000);
+    updateLiveClockBadge();
+
+
+    // ==================== التقارير العامة (نمط Q-on) ====================
+    let qonReportMode = 'monthly';
+    let qonLastSummary = null;
+
+    function formatAmt2(n) {
+      return `<span class="erp-num">${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span> ج.م`;
+    }
+
+    function getQonPeriodDates() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = now.getMonth();
+      const pad = (v) => String(v).padStart(2, '0');
+      const toIso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+      if (qonReportMode === 'daily') {
+        const d = toIso(now);
+        return { from: d, to: d, label: `يومي: ${now.toLocaleDateString('ar-EG')}` };
+      }
+      if (qonReportMode === 'yearly') {
+        return { from: `${y}-01-01`, to: `${y}-12-31`, label: `سنوي: 1/1/${y} إلى 31/12/${y}` };
+      }
+      if (qonReportMode === 'range') {
+        const from = document.getElementById('qon-from')?.value || toIso(new Date(y, m, 1));
+        const to = document.getElementById('qon-to')?.value || toIso(now);
+        return { from, to, label: `من ${from} إلى ${to}` };
+      }
+      const start = new Date(y, m, 1);
+      const end = new Date(y, m + 1, 0);
+      return {
+        from: toIso(start),
+        to: toIso(end),
+        label: `شهري: 1/${m + 1}/${y} إلى ${end.getDate()}/${m + 1}/${y}`
+      };
+    }
+
+    function setQonReportMode(mode) {
+      qonReportMode = mode;
+      ['daily', 'monthly', 'yearly', 'range'].forEach(k => {
+        const btn = document.getElementById(`qon-mode-${k}`);
+        if (btn) btn.classList.toggle('active', k === mode);
+      });
+      const rangeBox = document.getElementById('qon-custom-range');
+      if (rangeBox) rangeBox.classList.toggle('hidden', mode !== 'range');
+      const p = getQonPeriodDates();
+      const fEl = document.getElementById('qon-from');
+      const tEl = document.getElementById('qon-to');
+      if (fEl && !fEl.value) fEl.value = p.from;
+      if (tEl && !tEl.value) tEl.value = p.to;
+      loadQonGeneralReports();
+    }
+
+    function setQonReportToday() {
+      setQonReportMode('daily');
+    }
+
+    function toggleQonAcc(key) {
+      const body = document.getElementById(`qon-body-${key}`);
+      const arr = document.getElementById(`qon-arr-${key}`);
+      if (!body) return;
+      const open = body.classList.contains('hidden');
+      body.classList.toggle('hidden', !open);
+      if (arr) arr.textContent = open ? '⌃' : '⌄';
+    }
+
+    function renderQonMiniTable(rows, cols) {
+      if (!rows || !rows.length) return '<p class="text-slate-400 text-center py-2">لا توجد بيانات في هذه الفترة</p>';
+      return `<table class="w-full text-right">
+        <thead class="bg-slate-50 text-slate-600"><tr>${cols.map(c => `<th class="p-2">${c.label}</th>`).join('')}</tr></thead>
+        <tbody class="divide-y divide-slate-100">${rows.map(r => `<tr>${cols.map(c => `<td class="p-2">${c.render(r)}</td>`).join('')}</tr>`).join('')}</tbody>
+      </table>`;
+    }
+
+    async function loadQonGeneralReports() {
+      const period = getQonPeriodDates();
+      const banner = document.getElementById('qon-period-banner');
+      if (banner) banner.textContent = period.label;
+
+      const branch = getSelectedBranch();
+      let txQ = sb.from('financial_transactions').select('*').gte('transaction_date', period.from).lte('transaction_date', period.to).order('transaction_date', { ascending: false });
+      let invQ = sb.from('invoices').select('id, invoice_number, total_amount, paid_amount, status, due_date, children(full_name)').in('status', ['unpaid', 'partial', 'overdue']);
+      let kidQ = sb.from('children').select('id', { count: 'exact', head: true }).eq('is_active', true);
+
+      if (branch !== 'all') {
+        txQ = txQ.eq('branch_id', branch);
+        invQ = invQ.eq('branch_id', branch);
+        kidQ = kidQ.eq('branch_id', branch);
+      }
+
+      const [txRes, invRes, kidRes] = await Promise.all([txQ, invQ, kidQ]);
+      const txs = txRes.data || [];
+      const overdueInvs = invRes.data || [];
+      const activeKidsCount = kidRes.count || 0;
+
+      const studentRevRows = txs.filter(t => t.type === 'income' && (t.category === 'تحصيل فاتورة' || (t.category || '').includes('اشتراك') || (t.category || '').includes('طالب')));
+      const sessionRevRows = txs.filter(t => t.type === 'income' && ((t.category || '').includes('جلس') || (t.description || '').includes('جلسة')));
+      const inventoryRevRows = txs.filter(t => t.type === 'income' && ((t.category || '').includes('مخزن') || (t.category || '').includes('يونيفورم') || (t.category || '').includes('مبيعات')));
+
+      const teacherExpRows = txs.filter(t => t.type === 'expense' && ((t.category || '').includes('راتب') || (t.category || '').includes('سلفة') || (t.category || '').includes('معلم')));
+      const nurseryExpRows = txs.filter(t => t.type === 'expense' && !teacherExpRows.includes(t));
+
+      const sumAmt = (arr) => arr.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const studentsRev = sumAmt(studentRevRows);
+      const sessionsRev = sumAmt(sessionRevRows);
+      const inventoryRev = sumAmt(inventoryRevRows);
+      const teachersExp = sumAmt(teacherExpRows);
+      const nurseryExp = sumAmt(nurseryExpRows);
+
+      const totalIncome = txs.filter(t => t.type === 'income').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const totalExpense = txs.filter(t => t.type === 'expense').reduce((s, x) => s + Number(x.amount || 0), 0);
+      const netProfit = totalIncome - totalExpense;
+
+      const overdueTotal = overdueInvs.reduce((s, r) => s + Math.max(0, Number(r.total_amount || 0) - Number(r.paid_amount || 0)), 0);
+      const overdueCount = overdueInvs.length;
+
+      document.getElementById('qon-kpi-students-rev').innerHTML = formatAmt2(studentsRev);
+      document.getElementById('qon-kpi-sessions-rev').innerHTML = formatAmt2(sessionsRev);
+      document.getElementById('qon-kpi-inventory-rev').innerHTML = formatAmt2(inventoryRev);
+      document.getElementById('qon-kpi-teachers-exp').innerHTML = formatAmt2(teachersExp);
+      document.getElementById('qon-kpi-nursery-exp').innerHTML = formatAmt2(nurseryExp);
+      document.getElementById('qon-kpi-net-profit').innerHTML = formatAmt2(netProfit);
+      document.getElementById('qon-kpi-overdue-count').textContent = `${overdueCount} طالب`;
+      document.getElementById('qon-kpi-overdue-total').innerHTML = formatAmt2(overdueTotal);
+
+      const setSub = (id, rows, amt) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = rows.length ? `${rows.length} حركة • ${amt.toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.م` : 'لا توجد بيانات';
+      };
+      setSub('qon-sub-students', studentRevRows, studentsRev);
+      setSub('qon-sub-sessions', sessionRevRows, sessionsRev);
+      setSub('qon-sub-inventory', inventoryRevRows, inventoryRev);
+      setSub('qon-sub-teachers', teacherExpRows, teachersExp);
+      setSub('qon-sub-nursery', nurseryExpRows, nurseryExp);
+
+      const txCols = [
+        { label: 'التاريخ', render: r => r.transaction_date },
+        { label: 'البند', render: r => r.category },
+        { label: 'الوصف', render: r => r.description || '-' },
+        { label: 'المبلغ', render: r => `<strong>${Number(r.amount).toLocaleString('en-US', { minimumFractionDigits: 2 })} ج.م</strong>` }
+      ];
+      document.getElementById('qon-body-students').innerHTML = renderQonMiniTable(studentRevRows, txCols);
+      document.getElementById('qon-body-sessions').innerHTML = renderQonMiniTable(sessionRevRows, txCols);
+      document.getElementById('qon-body-inventory').innerHTML = renderQonMiniTable(inventoryRevRows, txCols);
+      document.getElementById('qon-body-teachers').innerHTML = renderQonMiniTable(teacherExpRows, txCols);
+      document.getElementById('qon-body-nursery').innerHTML = renderQonMiniTable(nurseryExpRows, txCols);
+
+      qonLastSummary = {
+        period: period.label,
+        studentsRev, sessionsRev, inventoryRev,
+        teachersExp, nurseryExp, netProfit,
+        activeKidsCount, overdueCount, overdueTotal
+      };
+    }
+
+    function printQonGeneralReportPDF() {
+      const s = qonLastSummary || { period: getQonPeriodDates().label, studentsRev: 0, sessionsRev: 0, inventoryRev: 0, teachersExp: 0, nurseryExp: 0, netProfit: 0, activeKidsCount: 0, overdueCount: 0, overdueTotal: 0 };
+      const brSel = document.getElementById('global-branch-filter');
+      const branchName = brSel?.options[brSel.selectedIndex]?.text || 'جميع الفروع';
+      const w = window.open('', '_blank');
+      w.document.write(`<html dir="rtl" lang="ar"><head><title>التقرير العام - Pinocchio Academy</title>
+        <style>
+          body{font-family:Cairo,sans-serif;padding:24px;color:#0f172a}
+          .hdr{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #0369A1;padding-bottom:12px;margin-bottom:18px}
+          table{width:100%;border-collapse:collapse;font-size:14px}
+          th,td{border:1px solid #dbeafe;padding:10px 12px;text-align:right}
+          th{background:#f0f9ff;color:#0c4a6e}
+        </style></head><body>
+        <div class="hdr">
+          <div><h2 style="margin:0;color:#0369A1">Pinocchio Academy — التقرير العام</h2><p style="margin:4px 0 0;font-size:12px;color:#64748b">${s.period} • الفرع: ${branchName}</p></div>
+          <div style="font-size:12px;color:#64748b">تاريخ الطباعة: ${new Date().toLocaleString('ar-EG')}</div>
+        </div>
+        <table>
+          <thead><tr><th>البند</th><th>القيمة</th></tr></thead>
+          <tbody>
+            <tr><td>إيرادات الطلاب</td><td>${s.studentsRev.toFixed(2)} ج.م</td></tr>
+            <tr><td>إيرادات حجز الجلسات</td><td>${s.sessionsRev.toFixed(2)} ج.م</td></tr>
+            <tr><td>دخل المخزن</td><td>${s.inventoryRev.toFixed(2)} ج.م</td></tr>
+            <tr><td>مصروفات المعلمين</td><td>${s.teachersExp.toFixed(2)} ج.م</td></tr>
+            <tr><td>مصروفات الحضانة</td><td>${s.nurseryExp.toFixed(2)} ج.م</td></tr>
+            <tr><td><strong>صافي الربح</strong></td><td><strong>${s.netProfit.toFixed(2)} ج.م</strong></td></tr>
+            <tr><td>عدد الأطفال النشطين</td><td>${s.activeKidsCount}</td></tr>
+            <tr><td>عدد المتأخرات الحالية</td><td>${s.overdueCount} طالب</td></tr>
+            <tr><td>إجمالي المتأخرات الحالية</td><td>${s.overdueTotal.toFixed(2)} ج.م</td></tr>
+          </tbody>
+        </table>
+        <script>window.print();<\/script></body></html>`);
+      w.document.close();
+    }
+
+    function shareQonGeneralReportWhatsApp() {
+      const s = qonLastSummary || { period: getQonPeriodDates().label, studentsRev: 0, sessionsRev: 0, inventoryRev: 0, teachersExp: 0, nurseryExp: 0, netProfit: 0, overdueCount: 0, overdueTotal: 0 };
+      const msg = [
+        '📊 *التقرير العام — Pinocchio Academy*',
+        `🗓️ ${s.period}`,
+        `• إيرادات الطلاب: ${s.studentsRev.toFixed(2)} ج.م`,
+        `• حجز الجلسات: ${s.sessionsRev.toFixed(2)} ج.م`,
+        `• دخل المخزن: ${s.inventoryRev.toFixed(2)} ج.م`,
+        `• مصروفات المعلمين: ${s.teachersExp.toFixed(2)} ج.م`,
+        `• مصروفات الحضانة: ${s.nurseryExp.toFixed(2)} ج.م`,
+        `• *صافي الربح: ${s.netProfit.toFixed(2)} ج.م*`,
+        `• المتأخرات: ${s.overdueCount} طالب (${s.overdueTotal.toFixed(2)} ج.م)`
+      ].join('
+');
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+        checkSession();
   </script>
+
+  <!-- ==================== نافذة إضافة / تعديل موظف محلي والصلاحيات ==================== -->
+  <div id="team-staff-modal" class="hidden fixed inset-0 z-[105] modal-backdrop flex items-center justify-center p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-3xl max-h-[92vh] flex flex-col overflow-hidden border border-sky-200">
+      <div class="flex justify-between items-start gap-3 px-6 py-4 border-b border-slate-200 bg-slate-50">
+        <div>
+          <h3 id="tsm-title" class="text-lg font-extrabold text-slate-900">إضافة موظف محلي</h3>
+          <p class="text-xs text-slate-500 mt-0.5">حدد بيانات الدخول وصلاحيات كل حساب والقاعات والفروع المسموح بها.</p>
+        </div>
+        <button type="button" onclick="closeTeamStaffModal()" class="text-slate-400 hover:text-red-600 text-2xl font-bold leading-none">&times;</button>
+      </div>
+
+      <form id="team-staff-form" class="p-6 overflow-y-auto space-y-5 text-sm">
+        <input type="hidden" id="tsm-edit-id" value="" />
+
+        <!-- البيانات الأساسية -->
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+          <h4 class="font-extrabold text-slate-900 text-sm">البيانات الأساسية</h4>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسم العرض *</label>
+              <input type="text" id="tsm-display-name" required placeholder="مثال: أ. منى حسن" class="w-full border rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">اسم المستخدم / البريد الإلكتروني *</label>
+              <input type="text" id="tsm-username" required placeholder="staff@pinocchio.com" class="w-full border rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور (للحساب الجديد)</label>
+              <input type="password" id="tsm-password" minlength="6" placeholder="••••••••" class="w-full border rounded-xl px-3 py-2" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">نوع الحساب</label>
+              <select id="tsm-account-type" class="w-full border rounded-xl px-3 py-2 font-bold">
+                <option value="staff">موظف</option>
+                <option value="admin">مدير / مسؤول</option>
+                <option value="accountant">محاسب</option>
+                <option value="teacher">معلمة</option>
+                <option value="supervisor">مشرفة</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <div>
+              <p class="font-bold text-slate-800 text-xs">الحساب مفعل</p>
+              <p class="text-[11px] text-slate-500">إيقاف الحساب يمنع تسجيل الدخول فوراً</p>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="tsm-is-active" checked class="w-4 h-4 accent-sky-700" />
+              <span class="text-xs font-extrabold text-sky-900">مفعل</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- الموقع الخاص -->
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h4 class="font-extrabold text-slate-900 text-sm">الموقع الخاص</h4>
+              <p class="text-xs text-slate-500">إتاحة الموقع الخاص للمستخدم (يمكنه استخدام رابط الموقع الخاص والفتح عليه).</p>
+            </div>
+            <input type="checkbox" id="tsm-private-site" onchange="togglePrivateSiteSlug()" class="w-4 h-4 accent-sky-700" />
+          </div>
+          <div id="tsm-private-slug-wrap" class="hidden">
+            <label class="block text-xs font-bold text-slate-600 mb-1">معرف الرابط الخاص (Slug)</label>
+            <input type="text" id="tsm-private-slug" placeholder="مثال: branch-faisal-staff" class="w-full border rounded-xl px-3 py-2 font-mono text-xs" />
+          </div>
+        </div>
+
+        <!-- الصلاحيات + قوالب سريعة -->
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="font-extrabold text-slate-900 text-sm">الصلاحيات</h4>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="applyPermPreset('view_only')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-1 rounded-lg text-xs font-bold">مشاهدة فقط</button>
+              <button type="button" onclick="applyPermPreset('collections')" class="bg-amber-100 hover:bg-amber-200 text-amber-900 px-3 py-1 rounded-lg text-xs font-bold">تحصيل فقط</button>
+              <button type="button" onclick="applyPermPreset('students_mgmt')" class="bg-sky-100 hover:bg-sky-200 text-sky-900 px-3 py-1 rounded-lg text-xs font-bold">إدارة الطلاب</button>
+              <button type="button" onclick="applyPermPreset('full')" class="bg-emerald-100 hover:bg-emerald-200 text-emerald-900 px-3 py-1 rounded-lg text-xs font-bold">كامل</button>
+            </div>
+          </div>
+
+          <div id="tsm-permissions-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1"></div>
+        </div>
+
+        <!-- القاعات المسموح بها -->
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-2">
+          <h4 class="font-extrabold text-slate-900 text-sm">القاعات المسموح بها</h4>
+          <p class="text-[11px] text-slate-500">إذا لم تحدد أي قاعة سيبقى الموظف قادراً على رؤية كل القاعات.</p>
+          <div id="tsm-rooms-list" class="flex flex-wrap gap-2 pt-1"></div>
+        </div>
+
+        <!-- الحضانات / الفروع المسموح بها -->
+        <div class="rounded-2xl border border-slate-200 p-4 space-y-2">
+          <h4 class="font-extrabold text-slate-900 text-sm">الحضانات / الفروع المسموح بها</h4>
+          <p class="text-[11px] text-slate-500">إذا لم تحدد أي فرع سيبقى الموظف قادراً على فتح كل الفروع.</p>
+          <div id="tsm-branches-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeTeamStaffModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">إلغاء</button>
+          <button type="submit" id="tsm-submit-btn" class="bg-sky-700 hover:bg-sky-800 text-white px-5 py-2 rounded-xl text-xs font-extrabold">حفظ التعديلات</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <!-- ==================== نافذة تأكيد الحذف (نعم / لا) ==================== -->
   <div id="yesno-confirm-modal" class="hidden fixed inset-0 z-[110] modal-backdrop flex items-center justify-center p-4 no-print">
@@ -4191,32 +4872,5 @@ document.addEventListener('DOMContentLoaded',()=>{
     </div>
   </div>
 
-<script>
-function getCairoDateAndTime(){
-  const d = new Date();
-  const parts = new Intl.DateTimeFormat('en-CA',{
-    timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',
-    hour:'2-digit',minute:'2-digit',hour12:false
-  }).formatToParts(d);
-  const m = Object.fromEntries(parts.map(x=>[x.type,x.value]));
-  const hh = m.hour === '24' ? '00' : m.hour;
-  return { date: m.year + '-' + m.month + '-' + m.day, time: hh + ':' + m.minute };
-}
-function applyAutoDateTimeDefaults(force=false){
-  const {date,time} = getCairoDateAndTime();
-  ['child-att-date','emp-att-date','rep-date-to','emp-hire','leave-start','inv-due','autobill-due-date','leave-end'].forEach(id=>{
-    const el = document.getElementById(id);
-    if (el && (force || !el.value)) el.value = date;
-  });
-  const sh = document.getElementById('emp-shift-start');
-  if (sh && (force || !sh.value)) sh.value = time;
-  const clk = document.getElementById('child-live-clock');
-  if (clk) clk.textContent = date + ' • ' + time;
-}
-document.addEventListener('DOMContentLoaded',()=>{
-  applyAutoDateTimeDefaults(false);
-  setInterval(()=>applyAutoDateTimeDefaults(false),30000);
-});
-</script>
 </body>
 </html>
