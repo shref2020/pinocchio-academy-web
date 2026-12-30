@@ -487,7 +487,10 @@ body.dark-mode {
             <input type="hidden" id="child-edit-id" value="" />
             <!-- البيانات الأساسية -->
             <input type="text" id="child-name" required placeholder="اسم الطفل بالكامل *" class="border rounded-xl px-3 py-2" />
-            <input type="text" id="child-code" required placeholder="كود الطفل (ST-101) *" class="border rounded-xl px-3 py-2" />
+            <div class="flex gap-1.5">
+              <input type="text" id="child-code" required placeholder="كود الطفل (تلقائي)" class="flex-1 min-w-0 border rounded-xl px-3 py-2 font-mono" />
+              <button type="button" onclick="generateNextChildCode(true)" title="توليد كود جديد" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 px-2.5 py-2 rounded-xl text-xs font-bold shrink-0">↻</button>
+            </div>
             <input type="date" id="child-dob" required title="تاريخ الميلاد" class="border rounded-xl px-3 py-2" />
             <select id="child-gender" class="border rounded-xl px-3 py-2">
               <option value="male">ذكر</option>
@@ -699,7 +702,10 @@ body.dark-mode {
             <input type="text" id="emp-name" required placeholder="اسم الموظف بالكامل *" class="border rounded-xl px-3 py-2" />
             <input type="text" id="emp-phone" placeholder="رقم الهاتف" class="border rounded-xl px-3 py-2" />
             <input type="text" id="emp-nid" placeholder="الرقم القومي" class="border rounded-xl px-3 py-2" />
-            <input type="text" id="emp-code" required placeholder="كود الموظف (EMP-01) *" class="border rounded-xl px-3 py-2" />
+            <div class="flex gap-1.5">
+              <input type="text" id="emp-code" required placeholder="كود الموظف (تلقائي)" class="flex-1 min-w-0 border rounded-xl px-3 py-2 font-mono" />
+              <button type="button" onclick="generateNextEmpCode(true)" title="توليد كود جديد" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 px-2.5 py-2 rounded-xl text-xs font-bold shrink-0">↻</button>
+            </div>
             <select id="emp-branch" required class="border rounded-xl px-3 py-2"></select>
             <input type="text" id="emp-job" required placeholder="الوظيفة (معلمة / مشرفة / إداري) *" class="border rounded-xl px-3 py-2" />
             <select id="emp-type" class="border rounded-xl px-3 py-2">
@@ -2001,6 +2007,7 @@ body.dark-mode {
       if (checkErr(error, 'تحميل الأطفال')) return;
 
       childrenCache = data || [];
+      generateNextChildCode(false);
       const filtered = childrenCache.filter(c => {
         const matchText = !search || c.full_name.toLowerCase().includes(search) || c.student_code.toLowerCase().includes(search) || (c.father_phone || '').includes(search);
         const matchCls = clsFilter === 'all' || c.classroom_id === clsFilter;
@@ -2048,6 +2055,53 @@ body.dark-mode {
       if (toggleBtn) toggleBtn.textContent = shouldOpen ? 'إخفاء النموذج' : 'فتح النموذج';
     }
 
+
+    function getNextSequentialCode(existingCodes, prefix, startNum = 101, padLen = 3) {
+      const used = new Set((existingCodes || []).map(c => String(c || '').trim().toUpperCase()));
+      let maxNum = startNum - 1;
+      const pattern = new RegExp('^' + prefix.replace(/[-/\\^$*+?.()|[\]{}]/g, '\\$&') + '[-_]?(\d+)$', 'i');
+      used.forEach(code => {
+        const m = code.match(pattern);
+        if (m) {
+          const n = parseInt(m[1], 10);
+          if (!Number.isNaN(n) && n > maxNum) maxNum = n;
+        }
+      });
+      let candidateNum = maxNum + 1;
+      let candidate = `${prefix}-${String(candidateNum).padStart(padLen, '0')}`;
+      while (used.has(candidate.toUpperCase())) {
+        candidateNum++;
+        candidate = `${prefix}-${String(candidateNum).padStart(padLen, '0')}`;
+      }
+      return candidate;
+    }
+
+    async function generateNextChildCode(force = false) {
+      const input = document.getElementById('child-code');
+      const editId = document.getElementById('child-edit-id')?.value;
+      if (!input || (editId && !force)) return;
+      if (!force && input.value.trim()) return;
+      let codes = (childrenCache || []).map(c => c.student_code);
+      try {
+        const { data } = await sb.from('children').select('student_code');
+        if (data && data.length) codes = codes.concat(data.map(r => r.student_code));
+      } catch (e) {}
+      input.value = getNextSequentialCode(codes, 'ST', 101, 3);
+    }
+
+    async function generateNextEmpCode(force = false) {
+      const input = document.getElementById('emp-code');
+      const editId = document.getElementById('emp-edit-id')?.value;
+      if (!input || (editId && !force)) return;
+      if (!force && input.value.trim()) return;
+      let codes = (employeesCache || []).map(e => e.employee_code);
+      try {
+        const { data } = await sb.from('employees').select('employee_code');
+        if (data && data.length) codes = codes.concat(data.map(r => r.employee_code));
+      } catch (e) {}
+      input.value = getNextSequentialCode(codes, 'EMP', 1, 2);
+    }
+
     function startEditChild(id) {
       const c = childrenCache.find(x => x.id === id); if (!c) return;
       document.getElementById('child-edit-id').value = c.id;
@@ -2091,6 +2145,7 @@ body.dark-mode {
       if (pUrl) pUrl.value = '';
       if (pImg) pImg.src = './logo.png';
       toggleChildForm(false);
+      generateNextChildCode(true);
     }
 
     document.getElementById('add-child-form').addEventListener('submit', async (e) => {
@@ -2098,7 +2153,7 @@ body.dark-mode {
       const editId = document.getElementById('child-edit-id').value;
       const payload = {
         full_name: document.getElementById('child-name').value.trim(),
-        student_code: document.getElementById('child-code').value.trim(),
+        student_code: document.getElementById('child-code').value.trim() || getNextSequentialCode((childrenCache || []).map(c => c.student_code), 'ST', 101, 3),
         birth_date: document.getElementById('child-dob').value,
         gender: document.getElementById('child-gender').value,
         branch_id: document.getElementById('child-branch').value,
@@ -2378,6 +2433,7 @@ body.dark-mode {
       const { data, error } = await q;
       if (checkErr(error, 'تحميل الموظفين')) return;
       employeesCache = data || [];
+      generateNextEmpCode(false);
       document.getElementById('employees-list-body').innerHTML = employeesCache.length
         ? employeesCache.map(e => `
             <tr>
@@ -2426,6 +2482,7 @@ body.dark-mode {
       document.getElementById('emp-submit-btn').textContent = '+ حفظ الموظف';
       document.getElementById('emp-submit-btn').className = 'md:col-span-4 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2.5';
       document.getElementById('cancel-emp-edit-btn').classList.add('hidden');
+      generateNextEmpCode(true);
     }
 
     document.getElementById('add-emp-form').addEventListener('submit', async (e) => {
@@ -2435,7 +2492,7 @@ body.dark-mode {
         full_name: document.getElementById('emp-name').value.trim(),
         phone: document.getElementById('emp-phone').value.trim(),
         national_id: document.getElementById('emp-nid').value.trim(),
-        employee_code: document.getElementById('emp-code').value.trim(),
+        employee_code: document.getElementById('emp-code').value.trim() || getNextSequentialCode((employeesCache || []).map(e => e.employee_code), 'EMP', 1, 2),
         branch_id: document.getElementById('emp-branch').value,
         job_title: document.getElementById('emp-job').value.trim(),
         employment_type: document.getElementById('emp-type').value,
@@ -3994,7 +4051,34 @@ body.dark-mode {
           <div style="font-weight:800;font-size:14px;margin:4px 0">${c.full_name}</div>
           <div class="code">${c.student_code}</div>
           <div style="font-size:11px;color:#64748b">${c.classrooms?.name_ar || ''}</div>
-        </div>`).join('') + `<script>window.print()<\/script></body></html>`);
+        </div>`).join('') + `<script>window.print()<\/script><script>
+function getCairoDateAndTime(){
+  const d = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',hour12:false
+  }).formatToParts(d);
+  const m = Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  const hh = m.hour === '24' ? '00' : m.hour;
+  return { date: m.year + '-' + m.month + '-' + m.day, time: hh + ':' + m.minute };
+}
+function applyAutoDateTimeDefaults(force=false){
+  const {date,time} = getCairoDateAndTime();
+  ['child-att-date','emp-att-date','rep-date-to','emp-hire','leave-start','inv-due','autobill-due-date','leave-end'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el && (force || !el.value)) el.value = date;
+  });
+  const sh = document.getElementById('emp-shift-start');
+  if (sh && (force || !sh.value)) sh.value = time;
+  const clk = document.getElementById('child-live-clock');
+  if (clk) clk.textContent = date + ' • ' + time;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  applyAutoDateTimeDefaults(false);
+  setInterval(()=>applyAutoDateTimeDefaults(false),30000);
+});
+</script>
+</body></html>`);
       w.document.close();
     }
 
@@ -4107,5 +4191,32 @@ body.dark-mode {
     </div>
   </div>
 
+<script>
+function getCairoDateAndTime(){
+  const d = new Date();
+  const parts = new Intl.DateTimeFormat('en-CA',{
+    timeZone:'Africa/Cairo',year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',hour12:false
+  }).formatToParts(d);
+  const m = Object.fromEntries(parts.map(x=>[x.type,x.value]));
+  const hh = m.hour === '24' ? '00' : m.hour;
+  return { date: m.year + '-' + m.month + '-' + m.day, time: hh + ':' + m.minute };
+}
+function applyAutoDateTimeDefaults(force=false){
+  const {date,time} = getCairoDateAndTime();
+  ['child-att-date','emp-att-date','rep-date-to','emp-hire','leave-start','inv-due','autobill-due-date','leave-end'].forEach(id=>{
+    const el = document.getElementById(id);
+    if (el && (force || !el.value)) el.value = date;
+  });
+  const sh = document.getElementById('emp-shift-start');
+  if (sh && (force || !sh.value)) sh.value = time;
+  const clk = document.getElementById('child-live-clock');
+  if (clk) clk.textContent = date + ' • ' + time;
+}
+document.addEventListener('DOMContentLoaded',()=>{
+  applyAutoDateTimeDefaults(false);
+  setInterval(()=>applyAutoDateTimeDefaults(false),30000);
+});
+</script>
 </body>
 </html>
