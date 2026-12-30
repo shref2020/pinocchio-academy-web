@@ -1268,6 +1268,27 @@ body.dark-mode {
 
       <!-- ==================== 18. سجل الرقابة والمراجعة (Audit Logs) ==================== -->
       <section id="tab-audit-logs" class="tab-content hidden space-y-5">
+        <!-- ==================== النسخة الاحتياطية وتصفير البيانات ==================== -->
+        <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-sky-100 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
+            <div>
+              <h3 class="font-extrabold text-sky-950 text-base">💾 النسخة الاحتياطية وتصفير البيانات المسجلة</h3>
+              <p class="text-xs text-slate-500 mt-0.5">احفظ نسخة احتياطية كاملة (JSON) قبل أي تصفير، واستخدم التصفير فقط لتفريغ البيانات التجريبية أو المسجلة.</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="downloadDatabaseBackup()" class="bg-emerald-700 hover:bg-emerald-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold">
+                ⬇️ تحميل نسخة احتياطية
+              </button>
+              <button type="button" onclick="openResetDatabaseConfirm()" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-xl text-xs font-extrabold">
+                ⚠️ تصفير البيانات المسجلة
+              </button>
+            </div>
+          </div>
+          <div id="backup-status-note" class="text-xs text-slate-500">
+            يشمل النسخ الاحتياطي: الفروع، الفصول، الأطفال، الموظفين، الحضور، التقارير، الفواتير، الرواتب، الحركات المالية، المخزون، والتقييمات.
+          </div>
+        </div>
+
         <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
           <div class="flex justify-between items-center mb-3">
             <h3 class="font-extrabold text-slate-800">🕵️ سجل الرقابة والمراجعة (آخر 60 عملية حساسة)</h3>
@@ -4745,7 +4766,98 @@ body.dark-mode {
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
-        checkSession();
+    
+    // ==================== النسخة الاحتياطية وتصفير البيانات ====================
+    const BACKUP_TABLES = [
+      'branches', 'classrooms', 'children', 'employees',
+      'student_attendance', 'employee_attendance', 'daily_reports',
+      'invoices', 'payrolls', 'employee_leaves', 'financial_transactions',
+      'inventory_items', 'incident_reports', 'weekly_schedules',
+      'online_bookings', 'reviews', 'complaints_suggestions', 'rewards_catalog'
+    ];
+
+    const RESET_TABLES_ORDER = [
+      'student_attendance', 'employee_attendance', 'daily_reports',
+      'pickup_passes', 'star_transactions', 'incident_reports',
+      'financial_transactions', 'invoices', 'payrolls', 'employee_leaves',
+      'online_bookings', 'reviews', 'complaints_suggestions',
+      'inventory_items', 'weekly_schedules', 'children', 'employees'
+    ];
+
+    async function downloadDatabaseBackup() {
+      const btn = event?.currentTarget;
+      if (btn) { btn.disabled = true; btn.textContent = '⏳ جاري التصدير...'; }
+      try {
+        const snapshot = {
+          app: 'Pinocchio Academy',
+          exported_at: new Date().toISOString(),
+          exported_by: currentProfile?.full_name || currentUser?.email || 'admin',
+          branch_filter: getSelectedBranch(),
+          tables: {}
+        };
+        for (const tbl of BACKUP_TABLES) {
+          const { data, error } = await sb.from(tbl).select('*').limit(5000);
+          if (error) {
+            snapshot.tables[tbl] = { error: error.message, rows: [] };
+          } else {
+            snapshot.tables[tbl] = data || [];
+          }
+        }
+        const blob = new Blob([JSON.stringify(snapshot, null, 2)], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Pinocchio_Backup_${getCairoDateAndTime().date}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        await logAudit('تحميل نسخة احتياطية كاملة', 'system_backup', null, { tables: BACKUP_TABLES.length });
+        const note = document.getElementById('backup-status-note');
+        if (note) note.textContent = `✅ تم حفظ آخر نسخة احتياطية في ${new Date().toLocaleTimeString('ar-EG')}`;
+        showToast('تم تحميل النسخة الاحتياطية بنجاح ✅');
+      } catch (err) {
+        showToast('تعذر إنشاء النسخة الاحتياطية: ' + err.message, true);
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = '⬇️ تحميل نسخة احتياطية'; }
+      }
+    }
+
+    async function openResetDatabaseConfirm() {
+      if (currentProfile?.role !== 'super_admin') {
+        return showToast('⛔ تصفير قاعدة البيانات متاح للإدارة العامة (super_admin) فقط.', true);
+      }
+      const firstConfirm = await askYesNo(
+        'تصفير البيانات المسجلة',
+        'سيتم حذف البيانات المسجلة (الأطفال، الموظفون، الحضور، الفواتير، الخزينة، التقارير) مع الإبقاء على الفروع والحسابات. هل تريد المتابعة؟'
+      );
+      if (!firstConfirm) return;
+
+      const phrase = prompt('اكتب كلمة (تصفير) لتأكيد الحذف النهائي:');
+      if ((phrase || '').trim() !== 'تصفير') {
+        return showToast('تم إلغاء التصفير لعدم مطابقة كلمة التأكيد.');
+      }
+
+      try {
+        await downloadDatabaseBackup();
+        let failedTables = [];
+        for (const tbl of RESET_TABLES_ORDER) {
+          const { error } = await sb.from(tbl).delete().neq('id', '00000000-0000-0000-0000-000000000000');
+          if (error) failedTables.push(`${tbl}: ${error.message}`);
+        }
+        localStorage.removeItem('pinocchio_sessions_log');
+        await logAudit('تصفير قاعدة البيانات المسجلة', 'system_reset', null, { failedTables });
+
+        if (failedTables.length) {
+          showToast('تم التصفير جزئياً (راجع صلاحيات RLS لبعض الجداول)', true);
+        } else {
+          showToast('✅ تم أخذ نسخة احتياطية وتصفير البيانات المسجلة بنجاح');
+        }
+        refreshCurrentTab();
+      } catch (err) {
+        showToast('حدث خطأ أثناء التصفير: ' + err.message, true);
+      }
+    }
+
+    checkSession();
   </script>
 
   <!-- ==================== نافذة إضافة / تعديل موظف محلي والصلاحيات ==================== -->
