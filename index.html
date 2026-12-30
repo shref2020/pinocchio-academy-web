@@ -509,6 +509,14 @@ body.dark-mode {
               <input type="checkbox" id="child-photo-consent" class="w-4 h-4" />
               موافقة نشر الصور
             </label>
+            <div class="md:col-span-4 flex flex-wrap items-center gap-4 bg-sky-50/70 border border-sky-200 rounded-xl p-3">
+              <img id="child-photo-preview" src="./logo.png" alt="صورة الطفل" class="w-16 h-16 rounded-full object-cover border-2 border-sky-700 bg-white shrink-0" />
+              <div class="flex-1 min-w-[200px] space-y-1">
+                <label class="block text-xs font-extrabold text-sky-950">صورة الطفل (للملف وبطاقات QR وأعياد الميلاد)</label>
+                <input type="file" id="child-photo-file" accept="image/*" onchange="previewChildPhoto(this)" class="block w-full text-xs" />
+                <input type="hidden" id="child-photo-url" value="" />
+              </div>
+            </div>
             <button type="submit" id="child-submit-btn" class="md:col-span-4 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2.5">+ حفظ ملف الطفل</button>
           </form>
         </div>
@@ -2055,6 +2063,10 @@ body.dark-mode {
       document.getElementById('child-submit-btn').textContent = '+ حفظ ملف الطفل';
       document.getElementById('child-submit-btn').className = 'md:col-span-4 bg-blue-900 hover:bg-blue-800 text-white font-bold rounded-xl py-2.5';
       document.getElementById('cancel-child-edit-btn').classList.add('hidden');
+      const pUrl = document.getElementById('child-photo-url');
+      const pImg = document.getElementById('child-photo-preview');
+      if (pUrl) pUrl.value = '';
+      if (pImg) pImg.src = './logo.png';
     }
 
     document.getElementById('add-child-form').addEventListener('submit', async (e) => {
@@ -2081,6 +2093,8 @@ body.dark-mode {
         medications: document.getElementById('child-meds').value.trim(),
         photo_consent: document.getElementById('child-photo-consent').checked
       };
+      const uploadedPhotoUrl = await uploadChildPhotoIfSelected(payload.student_code);
+      if (uploadedPhotoUrl) payload.photo_url = uploadedPhotoUrl;
       const { error } = editId
         ? await sb.from('children').update(payload).eq('id', editId)
         : await sb.from('children').insert(payload);
@@ -3952,7 +3966,7 @@ body.dark-mode {
         .card{width:190px;border:2px solid #0369A1;border-radius:12px;padding:10px;text-align:center;page-break-inside:avoid}
         .code{font-family:monospace;font-weight:800;color:#0369A1;font-size:13px}</style></head><body>` +
         list.map(c => `<div class="card">
-          <div style="font-size:11px;color:#D97706;font-weight:800">Pinocchio Academy</div>
+          <img src="${c.photo_url || './logo.png'}" style="width:52px;height:52px;border-radius:999px;object-fit:cover;margin:0 auto 4px;border:2px solid #0369A1" /><div style="font-size:11px;color:#D97706;font-weight:800">Pinocchio Academy</div>
           <div style="font-weight:800;font-size:14px;margin:4px 0">${c.full_name}</div>
           <div class="code">${c.student_code}</div>
           <div style="font-size:11px;color:#64748b">${c.classrooms?.name_ar || ''}</div>
@@ -4020,6 +4034,34 @@ body.dark-mode {
       if (activeTab === 'quick-comms') { loadQuickComms(); return; }
       _origRefresh();
     };
+
+
+    function previewChildPhoto(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = document.getElementById('child-photo-preview');
+        if (img) img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadChildPhotoIfSelected(studentCode) {
+      const file = document.getElementById('child-photo-file')?.files?.[0];
+      const existingUrl = document.getElementById('child-photo-url')?.value || null;
+      if (!file) return existingUrl;
+
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = `${studentCode || Date.now()}-${Date.now()}.${ext}`;
+      const { error } = await sb.storage.from('children-photos').upload(path, file, { upsert: true });
+      if (error) {
+        showToast('تعذر رفع الصورة: ' + error.message, true);
+        return existingUrl;
+      }
+      const { data } = sb.storage.from('children-photos').getPublicUrl(path);
+      return data?.publicUrl || existingUrl;
+    }
 
     checkSession();
   </script>
