@@ -200,6 +200,75 @@ body.dark-mode {
 }
 .mobile-menu-btn { display: none; }
 
+  
+/* ==================== Themes / Styles Switcher ==================== */
+body.theme-sky-honey {
+  --erp-bg: #F4F8FB;
+  --erp-surface: #ffffff;
+  --erp-border: #DCE8F2;
+  --erp-border-strong: #BBD0E2;
+  --erp-text: #0f172a;
+  --erp-muted: #64748b;
+  --erp-accent: #0369A1;
+  --erp-accent-soft: #E0F2FE;
+  --erp-primary: #D97706;
+}
+body.theme-emerald {
+  --erp-bg: #F2F9F6;
+  --erp-surface: #ffffff;
+  --erp-border: #D1E7DD;
+  --erp-border-strong: #A3CFBB;
+  --erp-text: #0F2922;
+  --erp-muted: #4E6E64;
+  --erp-accent: #047857;
+  --erp-accent-soft: #D1FAE5;
+  --erp-primary: #0D9488;
+}
+body.theme-royal {
+  --erp-bg: #F5F3FF;
+  --erp-surface: #ffffff;
+  --erp-border: #DDD6FE;
+  --erp-border-strong: #C4B5FD;
+  --erp-text: #1E1B4B;
+  --erp-muted: #64748B;
+  --erp-accent: #5B21B6;
+  --erp-accent-soft: #EDE9FE;
+  --erp-primary: #7C3AED;
+}
+body.theme-rose {
+  --erp-bg: #FFF5F7;
+  --erp-surface: #ffffff;
+  --erp-border: #FCE7F3;
+  --erp-border-strong: #FBCFE8;
+  --erp-text: #3B0726;
+  --erp-muted: #834B67;
+  --erp-accent: #BE185D;
+  --erp-accent-soft: #FCE7F3;
+  --erp-primary: #DB2777;
+}
+body.theme-slate {
+  --erp-bg: #F1F5F9;
+  --erp-surface: #ffffff;
+  --erp-border: #CBD5E1;
+  --erp-border-strong: #94A3B8;
+  --erp-text: #0F172A;
+  --erp-muted: #475569;
+  --erp-accent: #1E293B;
+  --erp-accent-soft: #E2E8F0;
+  --erp-primary: #334155;
+}
+body.theme-dark {
+  --erp-bg: #0f172a;
+  --erp-surface: #1e293b;
+  --erp-border: #334155;
+  --erp-border-strong: #475569;
+  --erp-text: #f8fafc;
+  --erp-muted: #94a3b8;
+  --erp-accent: #0284c7;
+  --erp-accent-soft: #1e3a5f;
+  --erp-primary: #f59e0b;
+}
+
   </style>
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="stylesheet" href="./theme.css?v=8" />
@@ -354,7 +423,14 @@ body.dark-mode {
             <span id="admin-notif-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-extrabold shadow">0</span>
           </button>
           <button onclick="document.querySelector('aside.no-print').classList.toggle('open')" class="mobile-menu-btn bg-sky-100 text-sky-900 px-3 py-2 rounded-xl text-sm font-bold">☰ القائمة</button>
-          <button onclick="document.body.classList.toggle('dark-mode')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-sm font-bold" title="الوضع الليلي">🌙</button>
+          <select id="theme-switcher" onchange="applyTheme(this.value)" title="تغيير ستايل البرنامج" class="bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 px-2.5 py-2 rounded-xl text-xs font-extrabold outline-none cursor-pointer">
+            <option value="sky-honey">🌤️ سماوي وعسلي</option>
+            <option value="emerald">🌿 أخضر زمردي</option>
+            <option value="royal">💜 بنفسجي ملكي</option>
+            <option value="rose">🌸 وردي هادئ</option>
+            <option value="slate">🏢 كلاسيك رسمي</option>
+            <option value="dark">🌙 الوضع الليلي</option>
+          </select>
           <button onclick="refreshCurrentTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold">🔄 تحديث</button>
           <button onclick="window.print()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-sm font-bold">🖨️ طباعة</button>
         </div>
@@ -4877,6 +4953,26 @@ body.dark-mode {
         showToast('حدث خطأ أثناء التصفير: ' + err.message, true);
       }
     }
+
+
+    // ==================== تغيير استيلات وثيمات البرنامج ====================
+    const THEME_CLASSES = ['theme-sky-honey', 'theme-emerald', 'theme-royal', 'theme-rose', 'theme-slate', 'theme-dark', 'dark-mode'];
+
+    function applyTheme(themeName) {
+      const valid = ['sky-honey', 'emerald', 'royal', 'rose', 'slate', 'dark'];
+      const chosen = valid.includes(themeName) ? themeName : 'sky-honey';
+      THEME_CLASSES.forEach(c => document.body.classList.remove(c));
+      document.body.classList.add('theme-' + chosen);
+      if (chosen === 'dark') document.body.classList.add('dark-mode');
+      localStorage.setItem('pinocchio_theme', chosen);
+      const sel = document.getElementById('theme-switcher');
+      if (sel && sel.value !== chosen) sel.value = chosen;
+    }
+
+    (function initSavedTheme() {
+      const saved = localStorage.getItem('pinocchio_theme') || 'sky-honey';
+      applyTheme(saved);
+    })();
 
     checkSession();
   </script>
