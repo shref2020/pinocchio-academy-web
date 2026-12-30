@@ -4741,8 +4741,7 @@ body.dark-mode {
         `• مصروفات الحضانة: ${s.nurseryExp.toFixed(2)} ج.م`,
         `• *صافي الربح: ${s.netProfit.toFixed(2)} ج.م*`,
         `• المتأخرات: ${s.overdueCount} طالب (${s.overdueTotal.toFixed(2)} ج.م)`
-      ].join('
-');
+      ].join('\n');
       window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
     }
 
