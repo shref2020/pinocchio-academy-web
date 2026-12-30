@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v2-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v3-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -3576,6 +3576,8 @@ body.theme-dark {
         allowed_branches: []
       };
 
+      const errBox = document.getElementById('tsm-error-box');
+      if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
       document.getElementById('tsm-edit-id').value = u ? u.id : '';
       document.getElementById('tsm-title').textContent = u ? `تعديل صلاحيات: ${u.full_name}` : 'إضافة موظف محلي';
       document.getElementById('tsm-display-name').value = u ? (u.full_name || '') : '';
@@ -3600,67 +3602,111 @@ body.theme-dark {
 
     document.getElementById('team-staff-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
+      e.stopPropagation();
+
       const btn = document.getElementById('tsm-submit-btn');
-      btn.disabled = true; btn.textContent = 'جاري الحفظ...';
-
-      const editId = document.getElementById('tsm-edit-id').value;
-      const full_name = document.getElementById('tsm-display-name').value.trim();
-      const username = document.getElementById('tsm-username').value.trim();
-      const password = document.getElementById('tsm-password').value;
-      const accountType = document.getElementById('tsm-account-type').value;
-      const is_active = document.getElementById('tsm-is-active').checked;
-      const private_site = document.getElementById('tsm-private-site').checked;
-      const private_slug = document.getElementById('tsm-private-slug').value.trim();
-
-      const perms = Array.from(document.querySelectorAll('input[name="tsm-perm"]:checked')).map(x => x.value);
-      const rooms = Array.from(document.querySelectorAll('input[name="tsm-room"]:checked')).map(x => x.value);
-      const branches = Array.from(document.querySelectorAll('input[name="tsm-branch"]:checked')).map(x => x.value);
-
-      const roleMap = {
-        admin: 'super_admin',
-        staff: 'teacher',
-        accountant: 'accountant',
-        teacher: 'teacher',
-        supervisor: 'supervisor'
+      const errBox = document.getElementById('tsm-error-box');
+      const showModalErr = (msg) => {
+        if (errBox) {
+          errBox.textContent = msg;
+          errBox.classList.remove('hidden');
+        }
+        showToast(msg, true);
       };
-      const role = roleMap[accountType] || 'teacher';
-      const primaryBranch = branches[0] || null;
+      if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
 
-      if (editId) {
-        const { error } = await sb.from('profiles').update({ full_name, role, branch_id: primaryBranch, is_active }).eq('id', editId);
-        btn.disabled = false; btn.textContent = 'حفظ التعديلات';
-        if (checkErr(error, 'تحديث الحساب')) return;
-        teamPermsStore[editId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
-        saveTeamPermsStore();
-        await logAudit('تعديل صلاحيات فريق', 'profiles', editId, { role, permsCount: perms.length, branches });
-        showToast('تم حفظ الصلاحيات بنجاح ✅');
-        closeTeamStaffModal();
-        loadUsersTab();
-        return;
-      }
+      if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
 
-      const cleanPhone = normalizePhoneDigits(username);
-      const email = username.includes('@') ? username : phoneToAuthEmail(username);
-      if (!email) {
-        btn.disabled = false; btn.textContent = 'حفظ التعديلات';
-        return showToast('يرجى إدخال رقم تليفون صحيح للموظف', true);
-      }
-      const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
-      const { data, error } = await tempSb.auth.signUp({ email, password, options: { data: { full_name, phone: cleanPhone || null, role } } });
-      btn.disabled = false; btn.textContent = 'حفظ التعديلات';
-      if (checkErr(error, 'إنشاء حساب موظف')) return;
+      try {
+        const editId = document.getElementById('tsm-edit-id').value;
+        const full_name = document.getElementById('tsm-display-name').value.trim();
+        const username = document.getElementById('tsm-username').value.trim();
+        const password = document.getElementById('tsm-password').value;
+        const accountType = document.getElementById('tsm-account-type').value;
+        const is_active = document.getElementById('tsm-is-active').checked;
+        const private_site = document.getElementById('tsm-private-site').checked;
+        const private_slug = document.getElementById('tsm-private-slug').value.trim();
 
-      const newId = data?.user?.id;
-      if (newId) {
-        const { error: profErr } = await sb.from('profiles').upsert({ id: newId, full_name, email, phone: cleanPhone || null, role, branch_id: primaryBranch, is_active });
-        if (checkErr(profErr, 'حفظ ملف الموظف')) return;
+        const perms = Array.from(document.querySelectorAll('input[name="tsm-perm"]:checked')).map(x => x.value);
+        const rooms = Array.from(document.querySelectorAll('input[name="tsm-room"]:checked')).map(x => x.value);
+        const branches = Array.from(document.querySelectorAll('input[name="tsm-branch"]:checked')).map(x => x.value);
+
+        const roleMap = {
+          admin: 'super_admin',
+          staff: 'teacher',
+          accountant: 'accountant',
+          teacher: 'teacher',
+          supervisor: 'supervisor'
+        };
+        const role = roleMap[accountType] || 'teacher';
+        const primaryBranch = branches[0] || null;
+
+        if (editId) {
+          const { error } = await sb.from('profiles').update({ full_name, role, branch_id: primaryBranch, is_active }).eq('id', editId);
+          if (error) {
+            showModalErr('فشل تحديث الحساب في قاعدة البيانات: ' + error.message);
+            return;
+          }
+          teamPermsStore[editId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
+          saveTeamPermsStore();
+          await logAudit('تعديل صلاحيات فريق', 'profiles', editId, { role, permsCount: perms.length, branches });
+          showToast('تم حفظ الصلاحيات بنجاح ✅');
+          closeTeamStaffModal();
+          await loadUsersTab();
+          return;
+        }
+
+        const cleanPhone = normalizePhoneDigits(username);
+        const email = username.includes('@') ? username : phoneToAuthEmail(username);
+        if (!email) {
+          showModalErr('يرجى إدخال رقم تليفون صحيح للموظف (مثال: 01012345678).');
+          return;
+        }
+
+        const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
+          auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+        });
+        const { data, error } = await tempSb.auth.signUp({
+          email,
+          password,
+          options: { data: { full_name, phone: cleanPhone || null, role } }
+        });
+        if (error) {
+          showModalErr('فشل إنشاء حساب الدخول: ' + error.message);
+          return;
+        }
+
+        const newId = data?.user?.id;
+        if (!newId) {
+          showModalErr('تم إرسال الطلب لكن لم يتم إرجاع معرف المستخدم من Supabase Auth.');
+          return;
+        }
+
+        const { error: profErr } = await sb.from('profiles').upsert({
+          id: newId,
+          full_name,
+          email,
+          phone: cleanPhone || null,
+          role,
+          branch_id: primaryBranch,
+          is_active
+        });
+        if (profErr) {
+          showModalErr('تم إنشاء حساب الدخول لكن فشل حفظ الملف في profiles (تحقق من RLS): ' + profErr.message);
+          return;
+        }
+
         teamPermsStore[newId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
         saveTeamPermsStore();
+        await logAudit('إضافة موظف محلي', 'profiles', newId, { full_name, role, permsCount: perms.length });
+        showToast('تم إنشاء حساب الموظف وتحديد صلاحياته ✅');
+        closeTeamStaffModal();
+        await loadUsersTab();
+      } catch (err) {
+        showModalErr('خطأ غير متوقع أثناء الحفظ: ' + (err?.message || String(err)));
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'حفظ التعديلات'; }
       }
-      await logAudit('إضافة موظف محلي', 'profiles', newId || null, { full_name, role, permsCount: perms.length });
-      showToast('تم إنشاء حساب الموظف وتحديد صلاحياته ✅');
-      closeTeamStaffModal();
-      loadUsersTab();
     });
 
     function renderUsersTable() {
@@ -5021,6 +5067,7 @@ body.theme-dark {
 
       <form id="team-staff-form" class="p-6 overflow-y-auto space-y-5 text-sm">
         <input type="hidden" id="tsm-edit-id" value="" />
+        <div id="tsm-error-box" class="hidden rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-extrabold text-red-700"></div>
 
         <!-- البيانات الأساسية -->
         <div class="rounded-2xl border border-slate-200 p-4 space-y-3">
