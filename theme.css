@@ -150,3 +150,40 @@
     .erp-badge-paid { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0; }
     .erp-badge-pending { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
     .erp-badge-unpaid { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
+
+
+/* إخفاء ترويسة الطباعة خارج وضع الطباعة */
+.print-header { display: none !important; }
+@media print {
+  .print-header { display: block !important; }
+  .no-print { display: none !important; }
+}
+
+/* الوضع الداكن (Dark Mode) */
+body.dark-mode {
+  --erp-bg: #0f172a;
+  --erp-surface: #1e293b;
+  --erp-border: #334155;
+  --erp-border-strong: #475569;
+  --erp-text: #f8fafc;
+  --erp-muted: #94a3b8;
+  --erp-accent: #0284c7;
+  --erp-accent-soft: #1e3a5f;
+}
+
+/* تحسين شاشة الإدارة على التليفون (PWA Mobile Shell) */
+@media (max-width: 768px) {
+  aside.no-print {
+    position: fixed;
+    right: -280px;
+    top: 0;
+    bottom: 0;
+    z-index: 90;
+    transition: right 0.25s ease;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15) !important;
+  }
+  aside.no-print.open { right: 0; }
+  main { padding: 14px !important; }
+  .mobile-menu-btn { display: inline-flex !important; }
+}
+.mobile-menu-btn { display: none; }

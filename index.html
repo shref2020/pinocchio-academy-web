@@ -163,9 +163,51 @@
     .erp-badge-pending { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fffbeb; color: #b45309; border: 1px solid #fde68a; }
     .erp-badge-unpaid { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; background: #fef2f2; color: #b91c1c; border: 1px solid #fecaca; }
 
+  
+/* إخفاء ترويسة الطباعة خارج وضع الطباعة */
+.print-header { display: none !important; }
+@media print {
+  .print-header { display: block !important; }
+  .no-print { display: none !important; }
+}
+
+/* الوضع الداكن (Dark Mode) */
+body.dark-mode {
+  --erp-bg: #0f172a;
+  --erp-surface: #1e293b;
+  --erp-border: #334155;
+  --erp-border-strong: #475569;
+  --erp-text: #f8fafc;
+  --erp-muted: #94a3b8;
+  --erp-accent: #0284c7;
+  --erp-accent-soft: #1e3a5f;
+}
+
+/* تحسين شاشة الإدارة على التليفون (PWA Mobile Shell) */
+@media (max-width: 768px) {
+  aside.no-print {
+    position: fixed;
+    right: -280px;
+    top: 0;
+    bottom: 0;
+    z-index: 90;
+    transition: right 0.25s ease;
+    box-shadow: -8px 0 24px rgba(0, 0, 0, 0.15) !important;
+  }
+  aside.no-print.open { right: 0; }
+  main { padding: 14px !important; }
+  .mobile-menu-btn { display: inline-flex !important; }
+}
+.mobile-menu-btn { display: none; }
+
   </style>
   <link rel="icon" type="image/png" href="./logo.png" />
-  <link rel="stylesheet" href="./theme.css?v=7" />
+  <link rel="stylesheet" href="./theme.css?v=8" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#0369A1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
+  <link rel="apple-touch-icon" href="./logo.png" />
 </head>
 <body class="text-slate-800">
 
@@ -261,6 +303,8 @@
           <button onclick="switchTab('finance')" data-tab="finance" class="sidebar-item w-full text-right px-3.5 py-2 rounded-xl hover:bg-slate-800 transition flex items-center gap-2">🏦 الخزينة والإيرادات والمصروفات</button>
           <button onclick="switchTab('inventory')" data-tab="inventory" class="sidebar-item w-full text-right px-3.5 py-2 rounded-xl hover:bg-slate-800 transition flex items-center gap-2">📦 المخزون واليونيفورم</button>
           <button onclick="switchTab('analytics-reports')" data-tab="analytics-reports" class="sidebar-item w-full text-right px-3.5 py-2 rounded-xl hover:bg-slate-800 transition flex items-center gap-2">📑 مركز التقارير والتصدير</button>
+          <button onclick="switchTab('sessions')" data-tab="sessions" class="sidebar-item w-full text-right px-3.5 py-2 rounded-xl hover:bg-slate-800 transition flex items-center gap-2">🎓 حجز الجلسات الفردية</button>
+          <button onclick="switchTab('quick-comms')" data-tab="quick-comms" class="sidebar-item w-full text-right px-3.5 py-2 rounded-xl hover:bg-slate-800 transition flex items-center gap-2">💬 التواصل الجماعي السريع</button>
         </div>
 
         <!-- القسم 5: التواصل والنظام -->
@@ -309,6 +353,8 @@
             🔔
             <span id="admin-notif-badge" class="hidden absolute -top-1.5 -right-1.5 bg-red-600 text-white text-[10px] min-w-[20px] h-5 px-1 rounded-full flex items-center justify-center font-extrabold shadow">0</span>
           </button>
+          <button onclick="document.querySelector('aside.no-print').classList.toggle('open')" class="mobile-menu-btn bg-sky-100 text-sky-900 px-3 py-2 rounded-xl text-sm font-bold">☰ القائمة</button>
+          <button onclick="document.body.classList.toggle('dark-mode')" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-sm font-bold" title="الوضع الليلي">🌙</button>
           <button onclick="refreshCurrentTab()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-bold">🔄 تحديث</button>
           <button onclick="window.print()" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-sm font-bold">🖨️ طباعة</button>
         </div>
@@ -1237,6 +1283,57 @@
               </tr>
             </thead>
             <tbody id="birthdays-posts-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+
+      <!-- ==================== 23. حجز الجلسات الفردية ==================== -->
+      <section id="tab-sessions" class="tab-content hidden space-y-5">
+        <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-sky-100">
+          <h3 class="font-extrabold text-sky-900 mb-3">🎓 حجز جلسة / حصة فردية سريعة</h3>
+          <form id="add-session-form" class="grid grid-cols-1 md:grid-cols-4 gap-3 text-sm">
+            <input type="text" id="sess-client" required placeholder="اسم الطفل / العميل *" class="border rounded-xl px-3 py-2" />
+            <input type="text" id="sess-phone" required placeholder="هاتف ولي الأمر *" class="border rounded-xl px-3 py-2" />
+            <input type="text" id="sess-type" required placeholder="نوع الجلسة (تخاطب / مونتيسوري / تأسيس)" class="border rounded-xl px-3 py-2" />
+            <input type="text" id="sess-teacher" placeholder="اسم المعلمة / الأخصائية" class="border rounded-xl px-3 py-2" />
+            <input type="number" id="sess-count" min="1" value="1" placeholder="عدد الجلسات" class="border rounded-xl px-3 py-2" />
+            <input type="number" id="sess-price" min="0" value="250" placeholder="إجمالي السعر (ج.م)" class="border rounded-xl px-3 py-2" />
+            <select id="sess-branch" class="border rounded-xl px-3 py-2"></select>
+            <button type="submit" class="bg-sky-700 hover:bg-sky-800 text-white font-bold rounded-xl py-2">+ تأكيد الحجز وتسجيل الخزينة</button>
+          </form>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+          <h3 class="font-extrabold text-slate-800 mb-3">سجل الجلسات المحجوزة</h3>
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr><th class="p-3">التاريخ</th><th class="p-3">العميل</th><th class="p-3">الجلسة</th><th class="p-3">المعلمة</th><th class="p-3">العدد</th><th class="p-3">المبلغ</th></tr>
+            </thead>
+            <tbody id="sessions-table-body" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==================== 24. التواصل الجماعي السريع وبطاقات QR ==================== -->
+      <section id="tab-quick-comms" class="tab-content hidden space-y-5">
+        <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-amber-100 flex flex-wrap justify-between items-center gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900">💬 التواصل الجماعي السريع (قوالب واتساب) وبطاقات QR</h3>
+            <p class="text-xs text-slate-500 mt-0.5">اختر الأطفال من الجدول ثم أرسل قالب واتساب جاهز أو اطبع بطاقات الـ QR جماعياً.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button onclick="sendBulkWaTemplate('att')" class="bg-emerald-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">✅ قالب الحضور</button>
+            <button onclick="sendBulkWaTemplate('hw')" class="bg-sky-700 text-white px-3.5 py-2 rounded-xl text-xs font-bold">📝 قالب الواجبات</button>
+            <button onclick="sendBulkWaTemplate('fee')" class="bg-amber-500 text-slate-900 px-3.5 py-2 rounded-xl text-xs font-bold">🧾 تذكير الرسوم</button>
+            <button onclick="printBulkQrCards()" class="bg-slate-900 text-white px-3.5 py-2 rounded-xl text-xs font-bold">🪪 طباعة بطاقات QR</button>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-slate-100 overflow-x-auto">
+          <table class="w-full text-sm text-right">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr><th class="p-3">تحديد</th><th class="p-3">الطفل</th><th class="p-3">الكود</th><th class="p-3">هاتف ولي الأمر</th></tr>
+            </thead>
+            <tbody id="quick-comms-body" class="divide-y divide-slate-100"></tbody>
           </table>
         </div>
       </section>
@@ -3811,6 +3908,118 @@
       if (checkErr(error, 'حذف سجل عيد الميلاد')) return;
       showToast('تم حذف السجل ✅'); loadBirthdaysTab();
     }
+
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    ['sessions', 'quick-comms'].forEach(t => {
+      if (ROLE_PERMISSIONS.super_admin && !ROLE_PERMISSIONS.super_admin.includes(t)) {
+        ROLE_PERMISSIONS.super_admin.push(t);
+      }
+      if (ROLE_PERMISSIONS.branch_manager && !ROLE_PERMISSIONS.branch_manager.includes(t)) {
+        ROLE_PERMISSIONS.branch_manager.push(t);
+      }
+    });
+    tabTitles['sessions'] = '🎓 حجز الجلسات الفردية';
+    tabTitles['quick-comms'] = '💬 التواصل الجماعي السريع وبطاقات QR';
+
+    const WA_TEMPLATES = {
+      att: (name) => `مرحباً ولي أمر ${name}، نطمئنكم بأنه تم تسجيل حضور الطفل اليوم في Pinocchio Academy.`,
+      hw: (name) => `مرحباً ولي أمر ${name}، تم تحديث التقرير والواجبات اليومية للطفل على البوابة.`,
+      fee: (name) => `مرحباً ولي أمر ${name}، نذكركم بلطف بموعد سداد اشتراك الشهر. شكراً لتعاونكم.`
+    };
+
+    function sendBulkWaTemplate(templateKey) {
+      const checked = Array.from(document.querySelectorAll('.wa-child-chk:checked'));
+      if (!checked.length) return showToast('اختر طفلاً واحداً على الأقل أولاً', true);
+      checked.forEach((chk, i) => {
+        const phone = (chk.dataset.phone || '').replace(/\D/g, '');
+        if (!phone) return;
+        const waPhone = phone.startsWith('0') ? '2' + phone : phone;
+        const msg = encodeURIComponent(WA_TEMPLATES[templateKey](chk.dataset.name));
+        setTimeout(() => window.open(`https://wa.me/${waPhone}?text=${msg}`, '_blank'), i * 400);
+      });
+    }
+
+    function printBulkQrCards() {
+      const list = childrenCache || [];
+      if (!list.length) return showToast('لا يوجد أطفال للطباعة', true);
+      const w = window.open('', '_blank');
+      w.document.write(`<html dir="rtl" lang="ar"><head><title>بطاقات QR</title>
+        <style>body{font-family:Cairo,sans-serif;display:flex;flex-wrap:wrap;gap:12px;padding:16px}
+        .card{width:190px;border:2px solid #0369A1;border-radius:12px;padding:10px;text-align:center;page-break-inside:avoid}
+        .code{font-family:monospace;font-weight:800;color:#0369A1;font-size:13px}</style></head><body>` +
+        list.map(c => `<div class="card">
+          <div style="font-size:11px;color:#D97706;font-weight:800">Pinocchio Academy</div>
+          <div style="font-weight:800;font-size:14px;margin:4px 0">${c.full_name}</div>
+          <div class="code">${c.student_code}</div>
+          <div style="font-size:11px;color:#64748b">${c.classrooms?.name_ar || ''}</div>
+        </div>`).join('') + `<script>window.print()<\/script></body></html>`);
+      w.document.close();
+    }
+
+    let sessionsLog = JSON.parse(localStorage.getItem('pinocchio_sessions_log') || '[]');
+    function renderSessionsTable() {
+      const tb = document.getElementById('sessions-table-body');
+      if (!tb) return;
+      tb.innerHTML = sessionsLog.length
+        ? sessionsLog.map(s => `<tr><td class="p-3 text-xs">${s.date}</td><td class="p-3 font-bold">${s.client}</td><td class="p-3 text-xs">${s.type}</td><td class="p-3 text-xs">${s.teacher || '-'}</td><td class="p-3">${s.count}</td><td class="p-3 font-extrabold text-sky-800">${Number(s.price).toLocaleString()} ج.م</td></tr>`).join('')
+        : '<tr><td colspan="6" class="p-4 text-center text-slate-400">لا توجد جلسات مسجلة بعد</td></tr>';
+    }
+
+    document.getElementById('add-session-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const client = document.getElementById('sess-client').value.trim();
+      const phone = document.getElementById('sess-phone').value.trim();
+      const type = document.getElementById('sess-type').value.trim();
+      const teacher = document.getElementById('sess-teacher').value.trim();
+      const count = Number(document.getElementById('sess-count').value || 1);
+      const price = Number(document.getElementById('sess-price').value || 0);
+      const branchId = document.getElementById('sess-branch').value || (branchesList[0]?.id || null);
+
+      sessionsLog.unshift({ date: todayStr, client, phone, type, teacher, count, price });
+      localStorage.setItem('pinocchio_sessions_log', JSON.stringify(sessionsLog.slice(0, 100)));
+      renderSessionsTable();
+
+      if (branchId && price > 0 && currentUser) {
+        await sb.from('financial_transactions').insert({
+          branch_id: branchId, type: 'income', category: 'حجز جلسات فردية',
+          amount: price, payment_method: 'cash',
+          description: `جلسة (${type}) للعميل ${client} (${count} جلسة)`,
+          recorded_by: currentUser.id
+        });
+      }
+      showToast('تم تسجيل الجلسة وإضافتها للخزينة ✅');
+      e.target.reset();
+    });
+
+    async function loadQuickComms() {
+      if (!childrenCache.length) await loadChildren();
+      const tb = document.getElementById('quick-comms-body');
+      if (!tb) return;
+      tb.innerHTML = (childrenCache || []).map(c => `<tr>
+        <td class="p-3"><input type="checkbox" class="wa-child-chk w-4 h-4" data-name="${c.full_name}" data-phone="${c.father_phone || c.mother_phone || ''}" /></td>
+        <td class="p-3 font-bold">${c.full_name}</td>
+        <td class="p-3 font-mono text-xs">${c.student_code}</td>
+        <td class="p-3 text-xs">${c.father_phone || c.mother_phone || '-'}</td>
+      </tr>`).join('');
+    }
+
+    const _origRefresh = refreshCurrentTab;
+    refreshCurrentTab = function() {
+      if (activeTab === 'sessions') {
+        const sbEl = document.getElementById('sess-branch');
+        if (sbEl && branchesList.length) {
+          sbEl.innerHTML = branchesList.filter(b => b.is_active).map(b => `<option value="${b.id}">${b.name_ar}</option>`).join('');
+        }
+        renderSessionsTable();
+        return;
+      }
+      if (activeTab === 'quick-comms') { loadQuickComms(); return; }
+      _origRefresh();
+    };
 
     checkSession();
   </script>
