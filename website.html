@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pinocchio Academy | الموقع الرسمي للحضانة</title>
+  <link rel="manifest" href="./manifest-portal.json" />
+<meta name="theme-color" content="#0369A1" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Pinocchio" />
+<link rel="apple-touch-icon" href="./logo.png" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background: #F4F8FB;
+      color: #0F172A;
+      direction: rtl;
+    }
+    .wrap {
+      max-width: 960px;
+      margin: 24px auto;
+      padding: 0 16px;
+    }
+    .card {
+      background: #fff;
+      border: 1px solid #DCE8F2;
+      border-radius: 20px;
+      padding: 28px;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+    }
+    .logo {
+      width: 84px;
+      height: 84px;
+      object-fit: contain;
+      border-radius: 20px;
+      border: 1px solid #DCE8F2;
+      padding: 6px;
+      background: #fff;
+      margin: 0 auto 12px;
+      display: block;
+    }
+    h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #0369A1; }
+    p { margin: 0 0 20px; color: #475569; font-size: 14px; line-height: 1.8; }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+    .btn-primary {
+      background: #0369A1;
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+    }
+    .btn-amber {
+      background: #F59E0B;
+      color: #0F172A;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="pwa-install-banner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#0369A1,#0284C7);color:#fff;font-family:'Cairo',system-ui,sans-serif;direction:rtl;margin:12px auto;max-width:1100px;box-shadow:0 8px 20px rgba(3,105,161,0.18);">
+  <div style="display:flex;align-items:center;gap:10px;">
+    <img src="./logo.png" alt="Pinocchio Academy" style="width:44px;height:44px;border-radius:12px;background:#fff;padding:3px;object-fit:contain;" />
+    <div>
+      <div style="font-weight:800;font-size:14px;">تطبيق Pinocchio Academy</div>
+      <div style="font-size:11px;opacity:0.9;">نزّل التطبيق على تليفونك لمتابعة الحضور والتقارير والفواتير</div>
+    </div>
+  </div>
+  <button id="pwa-install-btn" type="button" onclick="triggerPortalInstall()" style="background:#F59E0B;color:#0F172A;border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
+    📲 تحميل التطبيق
+  </button>
+</div>
+
+<div id="pwa-ios-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.6);align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:'Cairo',system-ui,sans-serif;">
+  <div style="background:#fff;color:#0F172A;border-radius:20px;max-width:360px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.25);">
+    <img src="./logo.png" alt="Pinocchio" style="width:56px;height:56px;border-radius:16px;border:1px solid #DCE8F2;padding:4px;margin:0 auto 10px;" />
+    <h3 style="margin:0 0 8px;font-size:16px;font-weight:800;color:#0369A1;">تثبيت التطبيق على iPhone</h3>
+    <p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#334155;">
+      1. اضغط زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.<br />
+      2. اختر <strong>Add to Home Screen</strong> (إضافة إلى الشاشة الرئيسية).<br />
+      3. اضغط <strong>Add</strong> وسيظهر التطبيق على شاشة هاتفك فوراً.
+    </p>
+    <button type="button" onclick="document.getElementById('pwa-ios-modal').style.display='none'" style="background:#0369A1;color:#fff;border:none;border-radius:12px;padding:10px 22px;font-weight:800;font-size:13px;cursor:pointer;width:100%;">
+      تمام، فهمت
+    </button>
+  </div>
+</div>
+    <div class="card">
+      <img src="./logo.png" alt="Pinocchio Academy" class="logo" />
+      <h1>أهلاً بكم في Pinocchio Academy</h1>
+      <p>منهج لعب حر بدون شاشات، متابعة يومية دقيقة، واستلام آمن للأطفال. يمكنك تثبيت التطبيق مباشرة على هاتفك بضغطة واحدة.</p>
+      <div class="actions">
+        <a href="./parent.html" class="btn-primary">دخول بوابة ولي الأمر والموظفين</a>
+        <button type="button" onclick="triggerPortalInstall()" class="btn-amber">📲 تثبيت التطبيق على الهاتف</button>
+      </div>
+    </div>
+  </div>
+  <script>
+  let deferredInstallPrompt = null;
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw-portal.js').catch(() => {});
+    });
+  }
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    const banner = document.getElementById('pwa-install-banner');
+    if (banner) banner.style.display = 'flex';
+  });
+
+  window.addEventListener('appinstalled', () => {
+    deferredInstallPrompt = null;
+    const banner = document.getElementById('pwa-install-banner');
+    if (banner) banner.style.display = 'none';
+  });
+
+  async function triggerPortalInstall() {
+    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+
+    if (isStandalone) {
+      alert('التطبيق مثبت بالفعل على هاتفك ✅');
+      return;
+    }
+
+    if (deferredInstallPrompt) {
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      return;
+    }
+
+    if (isIos) {
+      const modal = document.getElementById('pwa-ios-modal');
+      if (modal) modal.style.display = 'flex';
+      return;
+    }
+
+    window.open('./parent.html?source=pwa', '_self');
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "Pinocchio Academy — بوابة الأسرة والموظفين",
+  "short_name": "Pinocchio",
+  "description": "بوابة أولياء الأمور والموظفين لحضانة Pinocchio Academy — الحضور، التقارير اليومية، الفواتير، والاستلام الآمن.",
+  "start_url": "./parent.html?source=pwa",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F4F8FB",
+  "theme_color": "#0369A1",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./logo.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./logo.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
