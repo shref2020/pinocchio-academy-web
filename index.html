@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v9-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v10-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -3611,9 +3611,12 @@ body.theme-dark {
       document.getElementById('team-staff-modal').classList.add('hidden');
     }
 
-    document.getElementById('team-staff-form')?.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    async function handleTeamStaffSave(e) {
+      if (e) {
+        if (typeof e.preventDefault === 'function') e.preventDefault();
+        if (typeof e.stopPropagation === 'function') e.stopPropagation();
+        if (typeof e.stopImmediatePropagation === 'function') e.stopImmediatePropagation();
+      }
 
       const btn = document.getElementById('tsm-submit-btn');
       const errBox = document.getElementById('tsm-error-box');
@@ -3646,17 +3649,27 @@ body.theme-dark {
           teamPermsStore[editId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
           saveTeamPermsStore();
 
-          const { data: updatedRows, error } = await sb
-            .from('profiles')
-            .update({ full_name, role, branch_id: primaryBranch, is_active })
-            .eq('id', editId)
-            .select('id');
-
-          if (error) {
-            return showErr(`تم حفظ الصلاحيات محلياً، لكن رفض Supabase تحديث profiles [${error.code || 'ERR'}]: ${error.message}`);
+          const idx = profilesList.findIndex(x => x.id === editId);
+          if (idx !== -1) {
+            profilesList[idx] = { ...profilesList[idx], full_name, role, branch_id: primaryBranch, is_active };
           }
-          if (!updatedRows || updatedRows.length === 0) {
-            return showErr('تم حفظ الصلاحيات محلياً، لكن لم يتم تحديث أي صف في profiles (تحقق من سياسات RLS أو معرّف المستخدم).');
+          renderUsersTable();
+
+          try {
+            const { data: updatedRows, error } = await sb
+              .from('profiles')
+              .update({ full_name, role, branch_id: primaryBranch, is_active })
+              .eq('id', editId)
+              .select('id');
+
+            if (error) {
+              return showErr(`تم حفظ الصلاحيات محلياً، لكن رفض Supabase تحديث profiles [${error.code || 'ERR'}]: ${error.message}`);
+            }
+            if (!updatedRows || updatedRows.length === 0) {
+              return showErr('تم حفظ الصلاحيات محلياً، لكن لم يتم تحديث أي صف في profiles (تحقق من سياسات RLS أو معرّف المستخدم).');
+            }
+          } catch (dbErr) {
+            return showErr('تم حفظ الصلاحيات محلياً، لكن حدث خطأ اتصال بـ Supabase: ' + (dbErr?.message || String(dbErr)));
           }
 
           try {
@@ -3665,10 +3678,6 @@ body.theme-dark {
             console.warn('logAudit skipped:', auditErr);
           }
 
-          const idx = profilesList.findIndex(x => x.id === editId);
-          if (idx !== -1) {
-            profilesList[idx] = { ...profilesList[idx], full_name, role, branch_id: primaryBranch, is_active };
-          }
           showToast('تم حفظ الصلاحيات ✅');
           closeTeamStaffModal();
           renderUsersTable();
@@ -3718,6 +3727,13 @@ body.theme-dark {
       } finally {
         if (btn) { const isEdit = !!document.getElementById('tsm-edit-id')?.value; btn.disabled = false; btn.textContent = isEdit ? 'حفظ التعديلات' : '+ إضافة موظف'; }
       }
+    }
+    document.getElementById('team-staff-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      handleTeamStaffSave(e);
+      return false;
     }, true);
 
     function renderUsersTable() {
@@ -5088,7 +5104,7 @@ body.theme-dark {
         <button type="button" onclick="closeTeamStaffModal()" class="text-slate-400 hover:text-red-600 text-2xl font-bold leading-none">&times;</button>
       </div>
 
-      <form id="team-staff-form" class="p-6 overflow-y-auto space-y-5 text-sm">
+      <form id="team-staff-form" onsubmit="return false;" novalidate autocomplete="off" class="p-6 overflow-y-auto space-y-5 text-sm">
         <input type="hidden" id="tsm-edit-id" value="" />
         <div id="tsm-error-box" class="hidden rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-xs font-extrabold text-red-700"></div>
 
@@ -5178,7 +5194,7 @@ body.theme-dark {
 
         <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
           <button type="button" onclick="closeTeamStaffModal()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold">إلغاء</button>
-          <button type="submit" id="tsm-submit-btn" class="bg-sky-700 hover:bg-sky-800 text-white px-5 py-2 rounded-xl text-xs font-extrabold">حفظ التعديلات</button>
+          <button type="button" id="tsm-submit-btn" onclick="handleTeamStaffSave(event)" class="bg-sky-700 hover:bg-sky-800 text-white px-5 py-2 rounded-xl text-xs font-extrabold">حفظ التعديلات</button>
         </div>
       </form>
     </div>
