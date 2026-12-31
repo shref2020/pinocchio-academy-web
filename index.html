@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v3-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v4-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -3606,15 +3606,11 @@ body.theme-dark {
 
       const btn = document.getElementById('tsm-submit-btn');
       const errBox = document.getElementById('tsm-error-box');
-      const showModalErr = (msg) => {
-        if (errBox) {
-          errBox.textContent = msg;
-          errBox.classList.remove('hidden');
-        }
-        showToast(msg, true);
+      const showErr = (m) => {
+        if (errBox) { errBox.textContent = m; errBox.classList.remove('hidden'); }
+        showToast(m, true);
       };
       if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
-
       if (btn) { btn.disabled = true; btn.textContent = 'جاري الحفظ...'; }
 
       try {
@@ -3626,31 +3622,21 @@ body.theme-dark {
         const is_active = document.getElementById('tsm-is-active').checked;
         const private_site = document.getElementById('tsm-private-site').checked;
         const private_slug = document.getElementById('tsm-private-slug').value.trim();
-
         const perms = Array.from(document.querySelectorAll('input[name="tsm-perm"]:checked')).map(x => x.value);
         const rooms = Array.from(document.querySelectorAll('input[name="tsm-room"]:checked')).map(x => x.value);
         const branches = Array.from(document.querySelectorAll('input[name="tsm-branch"]:checked')).map(x => x.value);
 
-        const roleMap = {
-          admin: 'super_admin',
-          staff: 'teacher',
-          accountant: 'accountant',
-          teacher: 'teacher',
-          supervisor: 'supervisor'
-        };
+        const roleMap = { admin: 'super_admin', staff: 'teacher', accountant: 'accountant', teacher: 'teacher', supervisor: 'supervisor' };
         const role = roleMap[accountType] || 'teacher';
         const primaryBranch = branches[0] || null;
 
         if (editId) {
           const { error } = await sb.from('profiles').update({ full_name, role, branch_id: primaryBranch, is_active }).eq('id', editId);
-          if (error) {
-            showModalErr('فشل تحديث الحساب في قاعدة البيانات: ' + error.message);
-            return;
-          }
+          if (error) return showErr('رفض تحديث profiles: ' + error.message);
           teamPermsStore[editId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
           saveTeamPermsStore();
           await logAudit('تعديل صلاحيات فريق', 'profiles', editId, { role, permsCount: perms.length, branches });
-          showToast('تم حفظ الصلاحيات بنجاح ✅');
+          showToast('تم حفظ الصلاحيات ✅');
           closeTeamStaffModal();
           await loadUsersTab();
           return;
@@ -3658,56 +3644,34 @@ body.theme-dark {
 
         const cleanPhone = normalizePhoneDigits(username);
         const email = username.includes('@') ? username : phoneToAuthEmail(username);
-        if (!email) {
-          showModalErr('يرجى إدخال رقم تليفون صحيح للموظف (مثال: 01012345678).');
-          return;
-        }
+        if (!email) return showErr('أدخل رقم تليفون صحيحاً أو بريداً إلكترونياً.');
 
         const tempSb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, {
           auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
         });
-        const { data, error } = await tempSb.auth.signUp({
-          email,
-          password,
-          options: { data: { full_name, phone: cleanPhone || null, role } }
-        });
+        const { data, error } = await tempSb.auth.signUp({ email, password, options: { data: { full_name, phone: cleanPhone || null, role } } });
         if (error) {
-          showModalErr('فشل إنشاء حساب الدخول: ' + error.message);
-          return;
+          return showErr(`Auth رفض إنشاء الحساب (${error.status || '4xx'}): ${error.message} — أنشئ الحساب من Supabase Users ثم عدّل صلاحياته من هنا.`);
         }
 
         const newId = data?.user?.id;
-        if (!newId) {
-          showModalErr('تم إرسال الطلب لكن لم يتم إرجاع معرف المستخدم من Supabase Auth.');
-          return;
-        }
+        if (!newId) return showErr('لم يُرجع Supabase Auth معرّف مستخدم.');
 
-        const { error: profErr } = await sb.from('profiles').upsert({
-          id: newId,
-          full_name,
-          email,
-          phone: cleanPhone || null,
-          role,
-          branch_id: primaryBranch,
-          is_active
-        });
-        if (profErr) {
-          showModalErr('تم إنشاء حساب الدخول لكن فشل حفظ الملف في profiles (تحقق من RLS): ' + profErr.message);
-          return;
-        }
+        const { error: profErr } = await sb.from('profiles').upsert({ id: newId, full_name, email, phone: cleanPhone || null, role, branch_id: primaryBranch, is_active });
+        if (profErr) return showErr('فشل حفظ profiles: ' + profErr.message);
 
         teamPermsStore[newId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
         saveTeamPermsStore();
         await logAudit('إضافة موظف محلي', 'profiles', newId, { full_name, role, permsCount: perms.length });
-        showToast('تم إنشاء حساب الموظف وتحديد صلاحياته ✅');
+        showToast('تم إضافة الموظف وحفظ صلاحياته ✅');
         closeTeamStaffModal();
         await loadUsersTab();
       } catch (err) {
-        showModalErr('خطأ غير متوقع أثناء الحفظ: ' + (err?.message || String(err)));
+        showErr('خطأ غير متوقع: ' + (err?.message || String(err)));
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = 'حفظ التعديلات'; }
       }
-    });
+    }, true);
 
     function renderUsersTable() {
       const admins = profilesList.filter(u => u.role === 'super_admin' || u.role === 'branch_manager');
@@ -5050,6 +5014,11 @@ body.theme-dark {
       const saved = localStorage.getItem('pinocchio_theme') || 'sky-honey';
       applyTheme(saved);
     })();
+
+    // تنظيف بارامترات tsm-* من الرابط حتى لا تعيد فتح حالة قديمة
+    if (window.location.search.includes('tsm-')) {
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
 
     checkSession();
   </script>
