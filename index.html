@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v8-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v9-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -3584,9 +3584,18 @@ body.theme-dark {
       if (submitBtn) submitBtn.textContent = u ? 'حفظ التعديلات' : '+ إضافة موظف';
       document.getElementById('tsm-display-name').value = u ? (u.full_name || '') : '';
       document.getElementById('tsm-username').value = u ? (u.email || u.phone || '') : '';
-      document.getElementById('tsm-username').disabled = !!u;
-      document.getElementById('tsm-password').value = '';
-      document.getElementById('tsm-password').required = !u;
+      const usernameEl = document.getElementById('tsm-username');
+      const passEl = document.getElementById('tsm-password');
+      const passWrap = passEl ? passEl.closest('div') : null;
+      if (usernameEl) usernameEl.disabled = !!u;
+      if (passEl) {
+        passEl.value = '';
+        passEl.required = !u;
+        passEl.disabled = !!u;
+      }
+      if (passWrap) {
+        passWrap.classList.toggle('hidden', !!u);
+      }
       document.getElementById('tsm-account-type').value = cfg.account_type || (u?.role === 'super_admin' ? 'admin' : (u?.role || 'staff'));
       document.getElementById('tsm-is-active').checked = cfg.is_active !== false;
       document.getElementById('tsm-private-site').checked = !!cfg.private_site;
@@ -3656,9 +3665,13 @@ body.theme-dark {
             console.warn('logAudit skipped:', auditErr);
           }
 
+          const idx = profilesList.findIndex(x => x.id === editId);
+          if (idx !== -1) {
+            profilesList[idx] = { ...profilesList[idx], full_name, role, branch_id: primaryBranch, is_active };
+          }
           showToast('تم حفظ الصلاحيات ✅');
           closeTeamStaffModal();
-          try { await loadUsersTab(); } catch (reloadErr) { console.warn('loadUsersTab warning:', reloadErr); }
+          renderUsersTable();
           return;
         }
 
@@ -4544,6 +4557,11 @@ body.theme-dark {
         regs.forEach(r => r.unregister());
       }).catch(() => {});
     }
+    if ('caches' in window) {
+      caches.keys().then(keys => {
+        keys.forEach(k => caches.delete(k));
+      }).catch(() => {});
+    }
 
     ['sessions', 'quick-comms'].forEach(t => {
       if (ROLE_PERMISSIONS.super_admin && !ROLE_PERMISSIONS.super_admin.includes(t)) {
@@ -5084,11 +5102,11 @@ body.theme-dark {
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">رقم التليفون (أو البريد الإلكتروني) *</label>
-              <input type="text" id="tsm-username" required placeholder="01012345678" class="w-full border rounded-xl px-3 py-2 font-mono" />
+              <input type="text" id="tsm-username" autocomplete="off" required placeholder="01012345678" class="w-full border rounded-xl px-3 py-2 font-mono" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">كلمة المرور (للحساب الجديد)</label>
-              <input type="password" id="tsm-password" minlength="6" placeholder="••••••••" class="w-full border rounded-xl px-3 py-2" />
+              <input type="password" id="tsm-password" autocomplete="new-password" minlength="6" placeholder="••••••••" class="w-full border rounded-xl px-3 py-2" />
             </div>
             <div>
               <label class="block text-xs font-bold text-slate-600 mb-1">نوع الحساب</label>
