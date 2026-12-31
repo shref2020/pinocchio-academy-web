@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v10-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v12-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -439,26 +439,88 @@ body.theme-dark {
 
       <!-- ==================== 1. لوحة التحكم ==================== -->
       <section id="tab-dashboard" class="tab-content space-y-6">
+        <!-- شريط الإجراءات السريعة -->
+        <div class="no-print bg-white p-4 rounded-2xl shadow-sm border border-sky-100 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-sm">⚡ إجراءات سريعة</h3>
+            <p class="text-[11px] text-slate-500">وصول مباشر لأكثر المهام اليومية استخداماً.</p>
+          </div>
+          <div class="flex flex-wrap gap-2 text-xs font-extrabold">
+            <button type="button" onclick="switchTab('children'); setTimeout(() => toggleChildForm(true), 80);" class="bg-sky-700 hover:bg-sky-800 text-white px-3.5 py-2 rounded-xl transition">+ إضافة طفل</button>
+            <button type="button" onclick="switchTab('child-attendance')" class="bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl transition">✅ حضور الأطفال QR</button>
+            <button type="button" onclick="switchTab('emp-attendance')" class="bg-teal-700 hover:bg-teal-800 text-white px-3.5 py-2 rounded-xl transition">🕒 حضور الموظفين</button>
+            <button type="button" onclick="switchTab('invoices')" class="bg-amber-500 hover:bg-amber-600 text-slate-900 px-3.5 py-2 rounded-xl transition">🧾 إصدار / مراجعة فاتورة</button>
+            <button type="button" onclick="switchTab('finance')" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-2 rounded-xl transition">🏦 حركة مالية</button>
+          </div>
+        </div>
+
+        <!-- كروت المؤشرات الرئيسية مع نسبة الحضور -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
             <p class="text-xs font-bold text-slate-500">الأطفال النشطون</p>
             <p id="kpi-children" class="text-2xl font-extrabold text-blue-900 mt-1.5">0</p>
+            <p class="text-[11px] text-slate-400 mt-1">إجمالي المقيدين</p>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-            <p class="text-xs font-bold text-slate-500">حضور الأطفال اليوم</p>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-slate-500">حضور الأطفال اليوم</p>
+              <span id="kpi-attendance-pct" class="text-[10px] font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full">0%</span>
+            </div>
             <p id="kpi-attendance" class="text-2xl font-extrabold text-emerald-600 mt-1.5">0</p>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div id="kpi-attendance-bar" class="h-full bg-emerald-600 rounded-full transition-all" style="width:0%"></div>
+            </div>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-            <p class="text-xs font-bold text-slate-500">حضور الموظفين اليوم</p>
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs font-bold text-slate-500">حضور الموظفين اليوم</p>
+              <span id="kpi-emp-attendance-pct" class="text-[10px] font-extrabold bg-teal-50 text-teal-700 border border-teal-200 px-2 py-0.5 rounded-full">0%</span>
+            </div>
             <p id="kpi-emp-attendance" class="text-2xl font-extrabold text-teal-600 mt-1.5">0</p>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden">
+              <div id="kpi-emp-attendance-bar" class="h-full bg-teal-600 rounded-full transition-all" style="width:0%"></div>
+            </div>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
             <p class="text-xs font-bold text-slate-500">مستحقات غير مدفوعة</p>
             <p id="kpi-unpaid" class="text-2xl font-extrabold text-red-600 mt-1.5">0 ج.م</p>
+            <p class="text-[11px] text-slate-400 mt-1">فواتير مفتوحة / متأخرة</p>
           </div>
           <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
             <p class="text-xs font-bold text-slate-500">صافي الربح</p>
             <p id="kpi-profit" class="text-2xl font-extrabold text-amber-600 mt-1.5">0 ج.م</p>
+            <p id="kpi-profit-sub" class="text-[11px] text-slate-400 mt-1">الإيرادات − المصروفات</p>
+          </div>
+        </div>
+
+        <!-- كارت التنبيهات والطلبات المعلقة -->
+        <div class="bg-white p-5 rounded-2xl shadow-sm border border-amber-200">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="font-extrabold text-amber-800 text-sm">🔔 طلبات وتنبيهات معلقة تحتاج مراجعة</h3>
+            <span id="dash-pending-total" class="text-[11px] font-extrabold bg-amber-100 text-amber-900 px-2.5 py-0.5 rounded-full">0 معلق</span>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <button type="button" onclick="switchTab('invoices')" class="text-right p-3.5 rounded-xl border border-amber-200 bg-amber-50/50 hover:bg-amber-50 transition flex items-center justify-between">
+              <div>
+                <p class="font-extrabold text-slate-800">إثباتات دفع قيد المراجعة</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">فودافون كاش / إنستا باي</p>
+              </div>
+              <span id="dash-pending-invoices" class="text-xl font-extrabold text-amber-700">0</span>
+            </button>
+            <button type="button" onclick="switchTab('engagement')" class="text-right p-3.5 rounded-xl border border-sky-200 bg-sky-50/50 hover:bg-sky-50 transition flex items-center justify-between">
+              <div>
+                <p class="font-extrabold text-slate-800">طلبات حجز إلكتروني جديدة</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">واردة من موقع الحجز</p>
+              </div>
+              <span id="dash-pending-bookings" class="text-xl font-extrabold text-sky-800">0</span>
+            </button>
+            <button type="button" onclick="switchTab('leaves')" class="text-right p-3.5 rounded-xl border border-emerald-200 bg-emerald-50/50 hover:bg-emerald-50 transition flex items-center justify-between">
+              <div>
+                <p class="font-extrabold text-slate-800">طلبات إجازات معلقة</p>
+                <p class="text-[11px] text-slate-500 mt-0.5">بانتظار قرار الإدارة</p>
+              </div>
+              <span id="dash-pending-leaves" class="text-xl font-extrabold text-emerald-700">0</span>
+            </button>
           </div>
         </div>
 
@@ -811,6 +873,49 @@ body.theme-dark {
 
       <!-- ==================== 9. شؤون الموظفين: حضور وانصراف الموظفين ==================== -->
       <section id="tab-emp-attendance" class="tab-content hidden space-y-5">
+        <!-- بطاقة مواعيد الحضانة وسياسة خصم التأخير -->
+        <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-amber-200">
+          <div class="flex flex-wrap justify-between items-center gap-2 mb-3">
+            <div>
+              <h3 class="font-extrabold text-slate-800 text-base">⏰ مواعيد الحضانة وسياسة خصم التأخير</h3>
+              <p class="text-xs text-slate-500 mt-0.5">يُحسب تأخير الموظف تلقائياً بعد فترة السماح ويُرحّل مباشرة إلى خانة خصم التأخير في الرواتب.</p>
+            </div>
+            <span id="ns-status-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">غير محمّل</span>
+          </div>
+          <form id="nursery-schedule-form" onsubmit="saveNurserySchedule(event)" class="grid grid-cols-1 md:grid-cols-6 gap-3 text-sm items-end">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">الفرع</label>
+              <select id="ns-branch" onchange="loadNurseryScheduleForm()" class="w-full border rounded-xl px-3 py-2 font-bold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">موعد الحضور</label>
+              <input type="time" id="ns-check-in" value="08:00" required class="w-full border rounded-xl px-3 py-2 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">موعد الانصراف</label>
+              <input type="time" id="ns-check-out" value="15:00" required class="w-full border rounded-xl px-3 py-2 font-mono font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">فترة السماح (دقيقة)</label>
+              <input type="number" id="ns-grace" min="0" value="15" required class="w-full border rounded-xl px-3 py-2 font-bold" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">طريقة الخصم</label>
+              <select id="ns-penalty-mode" class="w-full border rounded-xl px-3 py-2 font-bold">
+                <option value="per_minute">بالدقيقة (ج.م/دقيقة)</option>
+                <option value="fixed_tier">خصم ثابت لليوم</option>
+              </select>
+            </div>
+            <div class="flex gap-2 items-end">
+              <div class="flex-1 min-w-0">
+                <label class="block text-xs font-bold text-slate-600 mb-1">قيمة الخصم (ج.م)</label>
+                <input type="number" id="ns-penalty-rate" min="0" step="0.5" value="2" required class="w-full border rounded-xl px-3 py-2 font-bold" />
+              </div>
+              <button type="submit" id="ns-save-btn" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-extrabold px-4 py-2 rounded-xl text-xs whitespace-nowrap h-[38px]">حفظ</button>
+            </div>
+          </form>
+        </div>
+
         <div class="no-print bg-white p-5 rounded-2xl shadow-sm border border-slate-100">
           <h3 class="font-extrabold text-slate-800 mb-3">📷 مسح كود QR لموظف (دخول / انصراف)</h3>
           <div class="flex flex-wrap gap-3">
@@ -2113,27 +2218,66 @@ body.theme-dark {
     async function loadDashboard() {
       const branch = getSelectedBranch();
       let childQ = sb.from('children').select('id, full_name, birth_date, subscription_end, father_phone').eq('is_active', true);
+      let empQ = sb.from('employees').select('id', { count: 'exact', head: true }).eq('is_active', true);
       let attQ = sb.from('student_attendance').select('id', { count: 'exact', head: true }).eq('attendance_date', todayStr).eq('status', 'present');
       let empAttQ = sb.from('employee_attendance').select('id', { count: 'exact', head: true }).eq('attendance_date', todayStr).eq('status', 'present');
       let invQ = sb.from('invoices').select('total_amount, paid_amount').in('status', ['unpaid', 'partial', 'overdue']);
       let finQ = sb.from('financial_transactions').select('type, amount');
+      let pendInvQ = sb.from('invoices').select('id', { count: 'exact', head: true }).eq('status', 'pending_verification');
+      let pendBookQ = sb.from('online_bookings').select('id', { count: 'exact', head: true }).eq('status', 'new');
+      let pendLeaveQ = sb.from('employee_leaves').select('id', { count: 'exact', head: true }).eq('status', 'pending');
 
       if (branch !== 'all') {
         childQ = childQ.eq('branch_id', branch);
+        empQ = empQ.eq('branch_id', branch);
         attQ = attQ.eq('branch_id', branch);
         empAttQ = empAttQ.eq('branch_id', branch);
         invQ = invQ.eq('branch_id', branch);
         finQ = finQ.eq('branch_id', branch);
+        pendInvQ = pendInvQ.eq('branch_id', branch);
+        pendBookQ = pendBookQ.eq('branch_id', branch);
+        pendLeaveQ = pendLeaveQ.eq('branch_id', branch);
       }
 
-      const [cRes, aRes, eaRes, iRes, fRes, sRes] = await Promise.all([
-        childQ, attQ, empAttQ, invQ, finQ, sb.from('v_branch_financial_summary').select('*')
+      const [cRes, eRes, aRes, eaRes, iRes, fRes, sRes, piRes, pbRes, plRes] = await Promise.all([
+        childQ, empQ, attQ, empAttQ, invQ, finQ, sb.from('v_branch_financial_summary').select('*'),
+        pendInvQ, pendBookQ, pendLeaveQ
       ]);
 
       const kids = cRes.data || [];
-      document.getElementById('kpi-children').textContent = kids.length;
-      document.getElementById('kpi-attendance').textContent = aRes.count || 0;
-      document.getElementById('kpi-emp-attendance').textContent = eaRes.count || 0;
+      const totalKids = kids.length;
+      const presentKids = aRes.count || 0;
+      const kidsPct = totalKids > 0 ? Math.min(100, Math.round((presentKids / totalKids) * 100)) : 0;
+
+      const totalEmps = eRes.count || 0;
+      const presentEmps = eaRes.count || 0;
+      const empsPct = totalEmps > 0 ? Math.min(100, Math.round((presentEmps / totalEmps) * 100)) : 0;
+
+      document.getElementById('kpi-children').textContent = totalKids;
+      document.getElementById('kpi-attendance').textContent = totalKids > 0 ? `${presentKids} / ${totalKids}` : presentKids;
+      const attPctEl = document.getElementById('kpi-attendance-pct');
+      const attBarEl = document.getElementById('kpi-attendance-bar');
+      if (attPctEl) attPctEl.textContent = `${kidsPct}%`;
+      if (attBarEl) attBarEl.style.width = `${kidsPct}%`;
+
+      document.getElementById('kpi-emp-attendance').textContent = totalEmps > 0 ? `${presentEmps} / ${totalEmps}` : presentEmps;
+      const empPctEl = document.getElementById('kpi-emp-attendance-pct');
+      const empBarEl = document.getElementById('kpi-emp-attendance-bar');
+      if (empPctEl) empPctEl.textContent = `${empsPct}%`;
+      if (empBarEl) empBarEl.style.width = `${empsPct}%`;
+
+      const pInv = piRes.count || 0;
+      const pBook = pbRes.count || 0;
+      const pLeave = plRes.count || 0;
+      const pTotal = pInv + pBook + pLeave;
+      const pInvEl = document.getElementById('dash-pending-invoices');
+      const pBookEl = document.getElementById('dash-pending-bookings');
+      const pLeaveEl = document.getElementById('dash-pending-leaves');
+      const pTotEl = document.getElementById('dash-pending-total');
+      if (pInvEl) pInvEl.textContent = pInv;
+      if (pBookEl) pBookEl.textContent = pBook;
+      if (pLeaveEl) pLeaveEl.textContent = pLeave;
+      if (pTotEl) pTotEl.textContent = `${pTotal} معلق`;
 
       const unpaidTotal = (iRes.data || []).reduce((s, r) => s + (Number(r.total_amount) - Number(r.paid_amount)), 0);
       document.getElementById('kpi-unpaid').innerHTML = formatMoney(unpaidTotal);
@@ -2142,6 +2286,8 @@ body.theme-dark {
       const income = txs.filter(t => t.type === 'income').reduce((s, t) => s + Number(t.amount), 0);
       const expense = txs.filter(t => t.type === 'expense').reduce((s, t) => s + Number(t.amount), 0);
       document.getElementById('kpi-profit').innerHTML = formatMoney(income - expense);
+      const pSubEl = document.getElementById('kpi-profit-sub');
+      if (pSubEl) pSubEl.textContent = `دخل ${income.toLocaleString('en-US')} − مصروف ${expense.toLocaleString('en-US')}`;
 
       // الاشتراكات المنتهية أو القريبة
       const in5Days = new Date(Date.now() + 5 * 86400000).toISOString().split('T')[0];
@@ -2839,6 +2985,9 @@ body.theme-dark {
     }
 
     async function loadEmpAttendance() {
+      populateNurseryBranchSelect();
+      await loadNurserySchedulesCache();
+      loadNurseryScheduleForm();
       const branch = getSelectedBranch();
       const dt = document.getElementById('emp-att-date').value || todayStr;
       let eQ = sb.from('employees').select('id, full_name, employee_code, job_title, branch_id, shift_start').eq('is_active', true);
@@ -2881,6 +3030,170 @@ body.theme-dark {
           <td class="p-3 no-print flex gap-1">${actionsHtml}</td>
         </tr>`;
       }).join('');
+    }
+
+    // ==================== مواعيد الحضانة وحساب التأخير التلقائي ====================
+    let nurserySchedulesCache = {};
+
+    function populateNurseryBranchSelect() {
+      const sel = document.getElementById('ns-branch');
+      if (!sel) return;
+      const activeBranches = (branchesList || []).filter(b => b.is_active !== false);
+      const cur = sel.value;
+      sel.innerHTML = activeBranches.length
+        ? activeBranches.map(b => `<option value="${b.id}">${b.name_ar}</option>`).join('')
+        : '<option value="">لا توجد فروع</option>';
+      const gBr = getSelectedBranch();
+      if (gBr && gBr !== 'all' && activeBranches.some(b => b.id === gBr)) {
+        sel.value = gBr;
+      } else if (cur && activeBranches.some(b => b.id === cur)) {
+        sel.value = cur;
+      }
+    }
+
+    async function loadNurserySchedulesCache() {
+      try {
+        const { data, error } = await sb.from('nursery_schedules').select('*');
+        if (error) {
+          console.warn('nursery_schedules load skipped:', error.message);
+          return nurserySchedulesCache;
+        }
+        nurserySchedulesCache = Object.fromEntries((data || []).map(r => [r.branch_id, r]));
+        localStorage.setItem('pinocchio_nursery_schedules_v1', JSON.stringify(nurserySchedulesCache));
+      } catch (e) {
+        const saved = localStorage.getItem('pinocchio_nursery_schedules_v1');
+        if (saved) {
+          try { nurserySchedulesCache = JSON.parse(saved); } catch (_) {}
+        }
+      }
+      return nurserySchedulesCache;
+    }
+
+    function getBranchSchedule(branchId, fallbackShiftStart = '08:00:00') {
+      const s = nurserySchedulesCache[branchId];
+      if (s) {
+        return {
+          check_in_time: (s.check_in_time || '08:00:00').slice(0, 5),
+          check_out_time: (s.check_out_time || '15:00:00').slice(0, 5),
+          grace_minutes: Number(s.grace_minutes ?? 15),
+          late_penalty_mode: s.late_penalty_mode || 'per_minute',
+          penalty_rate: Number(s.penalty_rate ?? 2)
+        };
+      }
+      return {
+        check_in_time: (fallbackShiftStart || '08:00:00').slice(0, 5),
+        check_out_time: '15:00',
+        grace_minutes: 15,
+        late_penalty_mode: 'per_minute',
+        penalty_rate: 2
+      };
+    }
+
+    function loadNurseryScheduleForm() {
+      const sel = document.getElementById('ns-branch');
+      const badge = document.getElementById('ns-status-badge');
+      if (!sel || !sel.value) return;
+      const saved = nurserySchedulesCache[sel.value];
+      const s = getBranchSchedule(sel.value);
+      document.getElementById('ns-check-in').value = s.check_in_time;
+      document.getElementById('ns-check-out').value = s.check_out_time;
+      document.getElementById('ns-grace').value = s.grace_minutes;
+      document.getElementById('ns-penalty-mode').value = s.late_penalty_mode;
+      document.getElementById('ns-penalty-rate').value = s.penalty_rate;
+      if (badge) {
+        badge.textContent = saved ? 'محفوظ في قاعدة البيانات ✅' : 'إعداد افتراضي (اضغط حفظ)';
+        badge.className = saved
+          ? 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800'
+          : 'text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800';
+      }
+    }
+
+    async function saveNurserySchedule(e) {
+      e.preventDefault();
+      const branch_id = document.getElementById('ns-branch')?.value;
+      if (!branch_id) return showToast('اختر فرعاً أولاً', true);
+      const btn = document.getElementById('ns-save-btn');
+      if (btn) { btn.disabled = true; btn.textContent = '...'; }
+      const payload = {
+        branch_id,
+        check_in_time: (document.getElementById('ns-check-in').value || '08:00') + ':00',
+        check_out_time: (document.getElementById('ns-check-out').value || '15:00') + ':00',
+        grace_minutes: Math.max(0, Number(document.getElementById('ns-grace').value || 0)),
+        late_penalty_mode: document.getElementById('ns-penalty-mode').value || 'per_minute',
+        penalty_rate: Math.max(0, Number(document.getElementById('ns-penalty-rate').value || 0)),
+        is_active: true,
+        updated_at: new Date().toISOString()
+      };
+      try {
+        nurserySchedulesCache[branch_id] = payload;
+        localStorage.setItem('pinocchio_nursery_schedules_v1', JSON.stringify(nurserySchedulesCache));
+        const { error } = await sb.from('nursery_schedules').upsert(payload, { onConflict: 'branch_id' });
+        if (error) {
+          showToast('تم الحفظ محلياً فقط (تحقق من إنشاء جدول nursery_schedules في Supabase): ' + error.message, true);
+        } else {
+          showToast('تم حفظ مواعيد الحضانة وسياسة التأخير بنجاح ✅');
+        }
+        loadNurseryScheduleForm();
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = 'حفظ'; }
+      }
+    }
+
+    function calculateEmpLateInfo(branchId, checkInIso, fallbackShiftStart = '08:00:00') {
+      if (!checkInIso) return { lateMinutes: 0, deduction: 0 };
+      const s = getBranchSchedule(branchId, fallbackShiftStart);
+      const dt = new Date(checkInIso);
+      const parts = new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Africa/Cairo', hour: '2-digit', minute: '2-digit', hour12: false
+      }).formatToParts(dt);
+      const map = Object.fromEntries(parts.map(p => [p.type, p.value]));
+      const actualMin = Number(map.hour === '24' ? 0 : map.hour) * 60 + Number(map.minute || 0);
+      const [shH, shM] = s.check_in_time.split(':').map(Number);
+      const targetMin = (shH * 60) + shM + s.grace_minutes;
+      const lateMinutes = Math.max(0, actualMin - targetMin);
+      if (lateMinutes <= 0) return { lateMinutes: 0, deduction: 0 };
+      const deduction = s.late_penalty_mode === 'fixed_tier'
+        ? s.penalty_rate
+        : Number((lateMinutes * s.penalty_rate).toFixed(2));
+      return { lateMinutes, deduction };
+    }
+
+    async function autoFillEmpLateDeduction() {
+      const sel = document.getElementById('pay-emp');
+      const lateInput = document.getElementById('pay-late');
+      if (!sel || !sel.value || !lateInput) return updateNetSalaryPreview();
+      const opt = sel.options[sel.selectedIndex];
+      const empId = sel.value;
+      const branchId = opt?.dataset?.branch;
+      const month = Number(document.getElementById('pay-month').value || (new Date().getMonth() + 1));
+      const year = Number(document.getElementById('pay-year').value || new Date().getFullYear());
+      const pad = (n) => String(n).padStart(2, '0');
+      const from = `${year}-${pad(month)}-01`;
+      const lastDay = new Date(year, month, 0).getDate();
+      const to = `${year}-${pad(month)}-${pad(lastDay)}`;
+
+      await loadNurserySchedulesCache();
+      try {
+        const { data: rows } = await sb.from('employee_attendance')
+          .select('attendance_date, check_in_time, branch_id')
+          .eq('employee_id', empId)
+          .gte('attendance_date', from)
+          .lte('attendance_date', to)
+          .not('check_in_time', 'is', null);
+
+        let totalLateDed = 0;
+        let totalLateMins = 0;
+        (rows || []).forEach(r => {
+          const info = calculateEmpLateInfo(r.branch_id || branchId, r.check_in_time);
+          totalLateMins += info.lateMinutes;
+          totalLateDed += info.deduction;
+        });
+        lateInput.value = Number(totalLateDed.toFixed(2));
+        lateInput.title = totalLateMins > 0 ? `إجمالي تأخير الشهر: ${totalLateMins} دقيقة` : 'لا يوجد تأخير هذا الشهر';
+      } catch (e) {
+        console.warn('autoFillEmpLateDeduction error:', e);
+      }
+      updateNetSalaryPreview();
     }
 
     async function markEmpAtt(empId, branchId, status, mode) {
@@ -2969,7 +3282,7 @@ body.theme-dark {
       }).reduce((sum, a) => sum + Number(a.amount), 0);
 
       document.getElementById('pay-advances').value = totalAdv;
-      updateNetSalaryPreview();
+      autoFillEmpLateDeduction();
     }
 
     function updateNetSalaryPreview() {
