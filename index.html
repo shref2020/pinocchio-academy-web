@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v5-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v6-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -3659,8 +3659,18 @@ body.theme-dark {
         const newId = data?.user?.id;
         if (!newId) return showErr('لم يُرجع Supabase Auth معرّف مستخدم.');
 
-        const { error: profErr } = await sb.from('profiles').upsert({ id: newId, full_name, email, phone: cleanPhone || null, role, branch_id: primaryBranch, is_active });
-        if (profErr) return showErr('فشل حفظ profiles: ' + profErr.message);
+        const baseProfile = { id: newId, full_name, email, phone: cleanPhone || null, role, branch_id: primaryBranch, is_active };
+        let { error: profErr } = await sb.from('profiles').upsert(baseProfile, { onConflict: 'id' });
+        if (profErr && (profErr.code === '23505' || /phone|unique|duplicate/i.test(profErr.message || ''))) {
+          const retry = await sb.from('profiles').upsert({ ...baseProfile, phone: null }, { onConflict: 'id' });
+          profErr = retry.error;
+          if (!profErr) {
+            showToast('تم حفظ الموظف بدون رقم التليفون لتعارضه مع حساب سابق؛ راجع الرقم من الجدول.', true);
+          }
+        }
+        if (profErr) {
+          return showErr(`فشل حفظ profiles [${profErr.code || 'ERR'}]: ${profErr.message}${profErr.details ? ' — ' + profErr.details : ''}`);
+        }
 
         teamPermsStore[newId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
         saveTeamPermsStore();
