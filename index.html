@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v6-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v7-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -3609,6 +3609,7 @@ body.theme-dark {
       const btn = document.getElementById('tsm-submit-btn');
       const errBox = document.getElementById('tsm-error-box');
       const showErr = (m) => {
+        console.error('[team-staff-form]', m);
         if (errBox) { errBox.textContent = m; errBox.classList.remove('hidden'); }
         showToast(m, true);
       };
@@ -3633,14 +3634,31 @@ body.theme-dark {
         const primaryBranch = branches[0] || null;
 
         if (editId) {
-          const { error } = await sb.from('profiles').update({ full_name, role, branch_id: primaryBranch, is_active }).eq('id', editId);
-          if (error) return showErr('رفض تحديث profiles: ' + error.message);
           teamPermsStore[editId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
           saveTeamPermsStore();
-          await logAudit('تعديل صلاحيات فريق', 'profiles', editId, { role, permsCount: perms.length, branches });
+
+          const { data: updatedRows, error } = await sb
+            .from('profiles')
+            .update({ full_name, role, branch_id: primaryBranch, is_active })
+            .eq('id', editId)
+            .select('id');
+
+          if (error) {
+            return showErr(`تم حفظ الصلاحيات محلياً، لكن رفض Supabase تحديث profiles [${error.code || 'ERR'}]: ${error.message}`);
+          }
+          if (!updatedRows || updatedRows.length === 0) {
+            return showErr('تم حفظ الصلاحيات محلياً، لكن لم يتم تحديث أي صف في profiles (تحقق من سياسات RLS أو معرّف المستخدم).');
+          }
+
+          try {
+            await logAudit('تعديل صلاحيات فريق', 'profiles', editId, { role, permsCount: perms.length, branches });
+          } catch (auditErr) {
+            console.warn('logAudit skipped:', auditErr);
+          }
+
           showToast('تم حفظ الصلاحيات ✅');
           closeTeamStaffModal();
-          await loadUsersTab();
+          try { await loadUsersTab(); } catch (reloadErr) { console.warn('loadUsersTab warning:', reloadErr); }
           return;
         }
 
@@ -3674,10 +3692,14 @@ body.theme-dark {
 
         teamPermsStore[newId] = { account_type: accountType, is_active, private_site, private_slug, permissions: perms, allowed_rooms: rooms, allowed_branches: branches };
         saveTeamPermsStore();
-        await logAudit('إضافة موظف محلي', 'profiles', newId, { full_name, role, permsCount: perms.length });
+        try {
+          await logAudit('إضافة موظف محلي', 'profiles', newId, { full_name, role, permsCount: perms.length });
+        } catch (auditErr) {
+          console.warn('logAudit skipped:', auditErr);
+        }
         showToast('تم إضافة الموظف وحفظ صلاحياته ✅');
         closeTeamStaffModal();
-        await loadUsersTab();
+        try { await loadUsersTab(); } catch (reloadErr) { console.warn('loadUsersTab warning:', reloadErr); }
       } catch (err) {
         showErr('خطأ غير متوقع: ' + (err?.message || String(err)));
       } finally {
