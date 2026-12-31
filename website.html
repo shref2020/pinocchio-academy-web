@@ -3,155 +3,456 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pinocchio Academy | الموقع الرسمي للحضانة</title>
-  <link rel="manifest" href="./manifest-portal.json" />
-<meta name="theme-color" content="#0369A1" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Pinocchio" />
-<link rel="apple-touch-icon" href="./logo.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>Pinocchio Academy | الموقع الرسمي وبوابة الحجز الإلكتروني</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
-    body {
-      margin: 0;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: #F4F8FB;
-      color: #0F172A;
-      direction: rtl;
-    }
-    .wrap {
-      max-width: 960px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
-    .card {
-      background: #fff;
-      border: 1px solid #DCE8F2;
-      border-radius: 20px;
-      padding: 28px;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
-    }
-    .logo {
-      width: 84px;
-      height: 84px;
-      object-fit: contain;
-      border-radius: 20px;
-      border: 1px solid #DCE8F2;
-      padding: 6px;
-      background: #fff;
-      margin: 0 auto 12px;
-      display: block;
-    }
-    h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #0369A1; }
-    p { margin: 0 0 20px; color: #475569; font-size: 14px; line-height: 1.8; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-    .btn-primary {
-      background: #0369A1;
-      color: #fff;
-      text-decoration: none;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-    }
-    .btn-amber {
-      background: #F59E0B;
-      color: #0F172A;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-    }
+    html { font-family: 'Cairo', sans-serif; scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body { font-family: 'Cairo', sans-serif; }
+    #booking { scroll-margin-top: 96px; }
   </style>
+  <link rel="manifest" href="./manifest-portal.json" />
+  <meta name="theme-color" content="#0369A1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Pinocchio" />
+  <link rel="apple-touch-icon" href="./logo.png" />
 </head>
-<body>
-  <div class="wrap">
-    <div id="pwa-install-banner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#0369A1,#0284C7);color:#fff;font-family:'Cairo',system-ui,sans-serif;direction:rtl;margin:12px auto;max-width:1100px;box-shadow:0 8px 20px rgba(3,105,161,0.18);">
-  <div style="display:flex;align-items:center;gap:10px;">
-    <img src="./logo.png" alt="Pinocchio Academy" style="width:44px;height:44px;border-radius:12px;background:#fff;padding:3px;object-fit:contain;" />
-    <div>
-      <div style="font-weight:800;font-size:14px;">تطبيق Pinocchio Academy</div>
-      <div style="font-size:11px;opacity:0.9;">نزّل التطبيق على تليفونك لمتابعة الحضور والتقارير والفواتير</div>
-    </div>
-  </div>
-  <button id="pwa-install-btn" type="button" onclick="triggerPortalInstall()" style="background:#F59E0B;color:#0F172A;border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
-    📲 تحميل التطبيق
-  </button>
-</div>
+<body class="bg-slate-50 text-slate-800">
 
-<div id="pwa-ios-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.6);align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:'Cairo',system-ui,sans-serif;">
-  <div style="background:#fff;color:#0F172A;border-radius:20px;max-width:360px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.25);">
-    <img src="./logo.png" alt="Pinocchio" style="width:56px;height:56px;border-radius:16px;border:1px solid #DCE8F2;padding:4px;margin:0 auto 10px;" />
-    <h3 style="margin:0 0 8px;font-size:16px;font-weight:800;color:#0369A1;">تثبيت التطبيق على iPhone</h3>
-    <p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#334155;">
-      1. اضغط زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.<br />
-      2. اختر <strong>Add to Home Screen</strong> (إضافة إلى الشاشة الرئيسية).<br />
-      3. اضغط <strong>Add</strong> وسيظهر التطبيق على شاشة هاتفك فوراً.
-    </p>
-    <button type="button" onclick="document.getElementById('pwa-ios-modal').style.display='none'" style="background:#0369A1;color:#fff;border:none;border-radius:12px;padding:10px 22px;font-weight:800;font-size:13px;cursor:pointer;width:100%;">
-      تمام، فهمت
-    </button>
-  </div>
-</div>
-    <div class="card">
-      <img src="./logo.png" alt="Pinocchio Academy" class="logo" />
-      <h1>أهلاً بكم في Pinocchio Academy</h1>
-      <p>منهج لعب حر بدون شاشات، متابعة يومية دقيقة، واستلام آمن للأطفال. يمكنك تثبيت التطبيق مباشرة على هاتفك بضغطة واحدة.</p>
-      <div class="actions">
-        <a href="./parent.html" class="btn-primary">دخول بوابة ولي الأمر والموظفين</a>
-        <button type="button" onclick="triggerPortalInstall()" class="btn-amber">📲 تثبيت التطبيق على الهاتف</button>
+  <!-- ==================== شريط التنقل العلوي ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap justify-between items-center gap-3">
+      <a href="#top" class="flex items-center gap-3">
+        <div class="w-11 h-11 bg-amber-400 text-slate-900 rounded-2xl flex items-center justify-center font-black text-2xl shadow">P</div>
+        <div>
+          <span class="font-black text-blue-950 text-lg block leading-none">Pinocchio Academy</span>
+          <span class="text-[11px] text-slate-500 font-bold" data-i18n="tagline">حضانة وتعليم مبكر • فيصل</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6 text-sm font-bold text-slate-700">
+        <a href="#about" class="hover:text-blue-800 transition" data-i18n="nav_about">من نحن</a>
+        <a href="#programs" class="hover:text-blue-800 transition" data-i18n="nav_programs">البرامج</a>
+        <a href="#branches" class="hover:text-blue-800 transition" data-i18n="nav_branches">الفروع</a>
+        <a href="#reviews" class="hover:text-blue-800 transition" data-i18n="nav_reviews">التقييمات</a>
+        <a href="#booking" onclick="scrollToSection('booking', event)" class="hover:text-blue-800 transition" data-i18n="nav_booking">احجز الآن</a>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="toggleLang()" id="lang-btn" class="bg-slate-100 hover:bg-slate-200 text-slate-800 px-3 py-2 rounded-xl text-xs font-extrabold transition">
+          EN
+        </button>
+        <a href="#booking" onclick="scrollToSection('booking', event)" class="bg-blue-900 hover:bg-blue-800 text-white px-4 py-2 rounded-xl text-xs font-extrabold shadow transition" data-i18n="cta_book">
+          احجز مكان طفلك
+        </a>
       </div>
     </div>
+  </header>
+
+  <!-- ==================== PWA Install Banner & iOS Modal ==================== -->
+  <div id="pwa-install-banner" class="max-w-6xl mx-auto px-4 mt-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-2xl bg-gradient-to-l from-sky-800 to-blue-900 text-white shadow-md">
+      <div class="flex items-center gap-3">
+        <img src="./logo.png" alt="Pinocchio Academy" class="w-11 h-11 rounded-xl bg-white p-1 object-contain shrink-0" />
+        <div>
+          <p class="font-extrabold text-sm leading-tight">تطبيق Pinocchio Academy</p>
+          <p class="text-[11px] text-sky-100">نزّل التطبيق على تليفونك لمتابعة الحضور والتقارير والفواتير</p>
+        </div>
+      </div>
+      <button id="pwa-install-btn" type="button" onclick="triggerPortalInstall()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-4 py-2.5 rounded-xl text-xs transition whitespace-nowrap">
+        📲 تحميل التطبيق
+      </button>
+    </div>
   </div>
+
+  <div id="pwa-ios-modal" style="display:none;" class="fixed inset-0 z-[9999] bg-slate-900/60 items-center justify-center p-4">
+    <div class="bg-white text-slate-900 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl space-y-3">
+      <img src="./logo.png" alt="Pinocchio" class="w-14 h-14 rounded-2xl border border-slate-200 p-1 mx-auto object-contain" />
+      <h3 class="font-black text-base text-sky-900">تثبيت التطبيق على iPhone</h3>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        1. اضغط زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.<br />
+        2. اختر <strong>Add to Home Screen</strong> (إضافة إلى الشاشة الرئيسية).<br />
+        3. اضغط <strong>Add</strong> وسيظهر التطبيق على شاشة هاتفك فوراً.
+      </p>
+      <button type="button" onclick="document.getElementById('pwa-ios-modal').style.display='none'" class="w-full bg-sky-800 hover:bg-sky-900 text-white font-extrabold py-2.5 rounded-xl text-xs">
+        تمام، فهمت
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== Hero ==================== -->
+  <section id="top" class="relative overflow-hidden bg-gradient-to-bl from-blue-950 via-blue-900 to-indigo-900 text-white py-16 md:py-24 px-4">
+    <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-2 gap-10 items-center">
+      <div class="space-y-5">
+        <span class="inline-block bg-amber-400/20 text-amber-300 border border-amber-400/30 px-4 py-1.5 rounded-full text-xs font-extrabold" data-i18n="hero_badge">
+          ✨ تعليم قائم على اللعب بدون شاشات
+        </span>
+        <h1 class="text-3xl md:text-5xl font-black leading-tight" data-i18n="hero_title">
+          نصنع طفولة آمنة، سعيدة، ومبدعة في <span class="text-amber-400">بينوكيو أكاديمي</span>
+        </h1>
+        <p class="text-blue-100 text-sm md:text-base leading-relaxed max-w-xl" data-i18n="hero_desc">
+          بيئة تربوية متكاملة بإشراف د. دينا أحمد وفريق متخصص، تجمع بين المونتيسوري، القرآن الكريم، الفنون، ونظام أمان رقمي يتيح لك متابعة طفلك لحظة بلحظة.
+        </p>
+        <div class="flex flex-wrap gap-3 pt-2">
+          <a href="#booking" onclick="scrollToSection('booking', event)" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-6 py-3.5 rounded-2xl shadow-lg transition text-sm" data-i18n="hero_btn_book">
+            🚀 احجز جولة أو مكان الآن
+          </a>
+          <a href="parent.html" class="bg-white/10 hover:bg-white/20 text-white font-bold px-6 py-3.5 rounded-2xl border border-white/20 transition text-sm" data-i18n="hero_btn_parent">
+            📱 بوابة ولي الأمر
+          </a>
+        </div>
+      </div>
+
+      <div class="bg-white/10 backdrop-blur border border-white/15 rounded-3xl p-6 md:p-8 space-y-4 shadow-2xl">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 bg-amber-400 text-slate-900 rounded-2xl flex items-center justify-center text-2xl font-black shrink-0">🛡️</div>
+          <div>
+            <h3 class="font-extrabold text-lg" data-i18n="feat_safe_title">أمان رقمي واستلام بـ QR & OTP</h3>
+            <p class="text-xs text-blue-200" data-i18n="feat_safe_desc">لا يُسلَّم الطفل إلا بتصريح مؤقت معتمد من ولي الأمر.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-3 gap-3 text-center pt-2">
+          <div class="bg-white/10 rounded-2xl p-3">
+            <p class="text-2xl font-black text-amber-300">2</p>
+            <p class="text-[11px] text-blue-100 font-bold" data-i18n="stat_branches">فروع في فيصل</p>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-3">
+            <p class="text-2xl font-black text-emerald-300">100%</p>
+            <p class="text-[11px] text-blue-100 font-bold" data-i18n="stat_screen_free">بدون شاشات</p>
+          </div>
+          <div class="bg-white/10 rounded-2xl p-3">
+            <p class="text-2xl font-black text-sky-300">24/7</p>
+            <p class="text-[11px] text-blue-100 font-bold" data-i18n="stat_reports">تقارير لحظية</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== من نحن ==================== -->
+  <section id="about" class="py-16 px-4 max-w-6xl mx-auto">
+    <div class="bg-white rounded-3xl p-8 shadow-sm border border-slate-100 grid grid-cols-1 md:grid-cols-3 gap-8 items-center">
+      <div class="md:col-span-2 space-y-3">
+        <span class="text-xs font-extrabold text-blue-800 bg-blue-50 px-3 py-1 rounded-full" data-i18n="about_badge">عن الأكاديمية</span>
+        <h2 class="text-2xl md:text-3xl font-black text-slate-900" data-i18n="about_title">منهج تربوي يحترم شخصية طفلك</h2>
+        <p class="text-slate-600 text-sm leading-relaxed" data-i18n="about_desc">
+          تأسست بينوكيو أكاديمي تحت إشراف المؤسسة دينا أحمد وحاصلة على دبلومات متخصصة في التربية والطفولة المبكرة، لنقدم لطفلك رعاية نفسية وصحية وتعليمية متوازنة بعيداً عن الضوضاء والشاشات.
+        </p>
+      </div>
+      <div class="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-2 text-sm">
+        <p class="font-extrabold text-amber-900" data-i18n="stars_box_title">⭐ نظام Pinocchio Stars</p>
+        <p class="text-xs text-amber-800 leading-relaxed" data-i18n="stars_box_desc">
+          نكافئ الأطفال على السلوك الإيجابي، التعاون، والالتزام بنجوم تُستبدل بهدايا وشهادات تقدير وخصومات.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== البرامج التعليمية ==================== -->
+  <section id="programs" class="py-12 px-4 max-w-6xl mx-auto space-y-8">
+    <div class="text-center max-w-2xl mx-auto">
+      <h2 class="text-2xl md:text-3xl font-black text-slate-900" data-i18n="prog_title">برامجنا التعليمية</h2>
+      <p class="text-sm text-slate-500 mt-2" data-i18n="prog_sub">برامج مصممة لكل مرحلة عمرية لبناء المهارات اللغوية والاجتماعية والحركية.</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-2">
+        <span class="text-3xl">🧸</span>
+        <h3 class="font-black text-lg text-blue-950" data-i18n="prog1_title">رعاية الرضع والتمهيدي</h3>
+        <p class="text-xs text-slate-500 leading-relaxed" data-i18n="prog1_desc">متابعة دقيقة للنوم والتغذية والنظافة الشخصية مع تحفيز حسي آمن.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-2">
+        <span class="text-3xl">🎨</span>
+        <h3 class="font-black text-lg text-blue-950" data-i18n="prog2_title">المونتيسوري والأنشطة</h3>
+        <p class="text-xs text-slate-500 leading-relaxed" data-i18n="prog2_desc">تنمية الاستقلالية، التركيز، المهارات اليدوية، واللغة العربية والإنجليزية.</p>
+      </div>
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-2">
+        <span class="text-3xl">📖</span>
+        <h3 class="font-black text-lg text-blue-950" data-i18n="prog3_title">القرآن والقيم</h3>
+        <p class="text-xs text-slate-500 leading-relaxed" data-i18n="prog3_desc">تحفيظ مبسط بالمشافهة وغرس الآداب والأخلاق اليومية بأسلوب محبب.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== الفروع ==================== -->
+  <section id="branches" class="py-12 px-4 max-w-6xl mx-auto space-y-6">
+    <h2 class="text-2xl md:text-3xl font-black text-slate-900 text-center" data-i18n="branches_title">فروعنا في فيصل</h2>
+    <div id="branches-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 animate-pulse h-36"></div>
+      <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 animate-pulse h-36"></div>
+    </div>
+  </section>
+
+  <!-- ==================== التقييمات المعتمدة ==================== -->
+  <section id="reviews" class="py-12 px-4 max-w-6xl mx-auto space-y-6">
+    <h2 class="text-2xl md:text-3xl font-black text-slate-900 text-center" data-i18n="reviews_title">آراء أولياء الأمور</h2>
+    <div id="reviews-grid" class="grid grid-cols-1 md:grid-cols-3 gap-5">
+      <p class="col-span-3 text-center text-xs text-slate-400">جاري تحميل التقييمات...</p>
+    </div>
+  </section>
+
+  <!-- ==================== بوابة الحجز الإلكتروني ==================== -->
+  <section id="booking" class="py-16 px-4 max-w-4xl mx-auto">
+    <div class="bg-white rounded-3xl p-6 md:p-10 shadow-xl border border-slate-100 space-y-6">
+      <div class="text-center space-y-1">
+        <span class="text-xs font-extrabold text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full" data-i18n="book_badge">التسجيل والحجز</span>
+        <h2 class="text-2xl md:text-3xl font-black text-slate-900" data-i18n="book_title">احجز مكان طفلك إلكترونياً</h2>
+        <p class="text-xs md:text-sm text-slate-500" data-i18n="book_sub">يصلك تواصل مباشر من إدارة الفرع فور إرسال الطلب.</p>
+      </div>
+
+      <form id="booking-form" class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_parent_name">اسم ولي الأمر *</label>
+          <input type="text" id="bk-parent-name" required class="w-full border border-slate-200 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_parent_phone">رقم الهاتف (واتساب) *</label>
+          <input type="tel" id="bk-parent-phone" required placeholder="010xxxxxxxx" class="w-full border border-slate-200 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_child_name">اسم الطفل *</label>
+          <input type="text" id="bk-child-name" required class="w-full border border-slate-200 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_child_age">عمر الطفل *</label>
+          <input type="text" id="bk-child-age" required placeholder="مثال: 3 سنوات" class="w-full border border-slate-200 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_branch">الفرع المطلوب *</label>
+          <select id="bk-branch" required class="w-full border border-slate-200 rounded-2xl px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-blue-600"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_service">البرنامج / الخدمة *</label>
+          <select id="bk-service" class="w-full border border-slate-200 rounded-2xl px-4 py-3 bg-white outline-none focus:ring-2 focus:ring-blue-600">
+            <option value="اشتراك حضانة كامل">اشتراك حضانة كامل</option>
+            <option value="رعاية رضع">رعاية رضع</option>
+            <option value="زيارة وتعريف بالفرع">زيارة وتعريف بالفرع</option>
+            <option value="كورس / نشاط إضافي">كورس / نشاط إضافي</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-bold text-slate-700 mb-1" data-i18n="lbl_notes">ملاحظات إضافية</label>
+          <textarea id="bk-notes" rows="2" class="w-full border border-slate-200 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-600"></textarea>
+        </div>
+        <div id="bk-feedback" class="hidden md:col-span-2 p-4 rounded-2xl text-sm font-bold"></div>
+        <button type="submit" id="bk-submit-btn" class="md:col-span-2 bg-blue-900 hover:bg-blue-800 text-white font-black py-4 rounded-2xl shadow-lg transition" data-i18n="btn_submit_booking">
+          إرسال طلب الحجز الآن
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ==================== Footer ==================== -->
+  <footer class="bg-slate-900 text-slate-300 py-10 px-4 text-center text-xs space-y-3">
+    <p class="font-black text-white text-base">Pinocchio Academy</p>
+    <p data-i18n="footer_rights">جميع الحقوق محفوظة © 2026 أكاديمية بينوكيو</p>
+    <div class="flex justify-center gap-4 pt-1">
+      <a href="parent.html" class="text-amber-300 hover:underline font-bold">تطبيق ولي الأمر</a>
+      <a href="staff.html" class="text-teal-300 hover:underline font-bold">تطبيق الموظفين</a>
+      <a href="index.html" class="text-sky-300 hover:underline font-bold">لوحة الإدارة</a>
+    </div>
+  </footer>
+
   <script>
-  let deferredInstallPrompt = null;
+    const SUPABASE_URL = 'https://cwhckasohgksnewqemct.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_VBv6uhS4L8M4H9JPEypgKg_zr8rP3s4';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw-portal.js').catch(() => {});
+    function scrollToSection(id, event) {
+      if (event) event.preventDefault();
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (window.history && window.history.replaceState) {
+        window.history.replaceState(null, '', '#' + id);
+      }
+      const firstInput = el.querySelector('input, select, textarea');
+      if (firstInput) setTimeout(() => firstInput.focus({ preventScroll: true }), 450);
+    }
+
+    let currentLang = 'ar';
+    const I18N = {
+      ar: {
+        tagline: 'حضانة وتعليم مبكر • فيصل',
+        nav_about: 'من نحن', nav_programs: 'البرامج', nav_branches: 'الفروع', nav_reviews: 'التقييمات', nav_booking: 'احجز الآن',
+        cta_book: 'احجز مكان طفلك',
+        hero_badge: '✨ تعليم قائم على اللعب بدون شاشات',
+        hero_title: 'نصنع طفولة آمنة، سعيدة، ومبدعة في <span class="text-amber-400">بينوكيو أكاديمي</span>',
+        hero_desc: 'بيئة تربوية متكاملة بإشراف د. دينا أحمد وفريق متخصص، تجمع بين المونتيسوري، القرآن الكريم، الفنون، ونظام أمان رقمي يتيح لك متابعة طفلك لحظة بلحظة.',
+        hero_btn_book: '🚀 احجز جولة أو مكان الآن', hero_btn_parent: '📱 بوابة ولي الأمر',
+        feat_safe_title: 'أمان رقمي واستلام بـ QR & OTP', feat_safe_desc: 'لا يُسلَّم الطفل إلا بتصريح مؤقت معتمد من ولي الأمر.',
+        stat_branches: 'فروع في فيصل', stat_screen_free: 'بدون شاشات', stat_reports: 'تقارير لحظية',
+        about_badge: 'عن الأكاديمية', about_title: 'منهج تربوي يحترم شخصية طفلك',
+        about_desc: 'تأسست بينوكيو أكاديمي تحت إشراف المؤسسة دينا أحمد وحاصلة على دبلومات متخصصة في التربية والطفولة المبكرة، لنقدم لطفلك رعاية نفسية وصحية وتعليمية متوازنة بعيداً عن الضوضاء والشاشات.',
+        stars_box_title: '⭐ نظام Pinocchio Stars', stars_box_desc: 'نكافئ الأطفال على السلوك الإيجابي، التعاون، والالتزام بنجوم تُستبدل بهدايا وشهادات تقدير وخصومات.',
+        prog_title: 'برامجنا التعليمية', prog_sub: 'برامج مصممة لكل مرحلة عمرية لبناء المهارات اللغوية والاجتماعية والحركية.',
+        prog1_title: 'رعاية الرضع والتمهيدي', prog1_desc: 'متابعة دقيقة للنوم والتغذية والنظافة الشخصية مع تحفيز حسي آمن.',
+        prog2_title: 'المونتيسوري والأنشطة', prog2_desc: 'تنمية الاستقلالية، التركيز، المهارات اليدوية، واللغة العربية والإنجليزية.',
+        prog3_title: 'القرآن والقيم', prog3_desc: 'تحفيظ مبسط بالمشافهة وغرس الآداب والأخلاق اليومية بأسلوب محبب.',
+        branches_title: 'فروعنا في فيصل', reviews_title: 'آراء أولياء الأمور',
+        book_badge: 'التسجيل والحجز', book_title: 'احجز مكان طفلك إلكترونياً', book_sub: 'يصلك تواصل مباشر من إدارة الفرع فور إرسال الطلب.',
+        lbl_parent_name: 'اسم ولي الأمر *', lbl_parent_phone: 'رقم الهاتف (واتساب) *', lbl_child_name: 'اسم الطفل *',
+        lbl_child_age: 'عمر الطفل *', lbl_branch: 'الفرع المطلوب *', lbl_service: 'البرنامج / الخدمة *', lbl_notes: 'ملاحظات إضافية',
+        btn_submit_booking: 'إرسال طلب الحجز الآن', footer_rights: 'جميع الحقوق محفوظة © 2026 أكاديمية بينوكيو'
+      },
+      en: {
+        tagline: 'Early Childhood Academy • Faisal',
+        nav_about: 'About', nav_programs: 'Programs', nav_branches: 'Branches', nav_reviews: 'Reviews', nav_booking: 'Book Now',
+        cta_book: 'Book a Spot',
+        hero_badge: '✨ Screen-Free Play-Based Learning',
+        hero_title: 'Safe, Joyful & Creative Childhood at <span class="text-amber-400">Pinocchio Academy</span>',
+        hero_desc: 'Led by Dina Ahmed and a dedicated team, combining Montessori, Quran, arts, and real-time digital safety tracking.',
+        hero_btn_book: '🚀 Book a Tour or Spot', hero_btn_parent: '📱 Parent Portal',
+        feat_safe_title: 'Digital Safety & QR/OTP Pickup', feat_safe_desc: 'Children are handed over only with an active parent-issued pass.',
+        stat_branches: 'Faisal Branches', stat_screen_free: 'Screen-Free', stat_reports: 'Live Reports',
+        about_badge: 'About Us', about_title: 'A Curriculum That Respects Your Child',
+        about_desc: 'Founded under Dina Ahmed with specialized early-childhood diplomas, delivering balanced care without screens or noise.',
+        stars_box_title: '⭐ Pinocchio Stars', stars_box_desc: 'Positive behavior and participation earn stars redeemable for gifts, certificates, and discounts.',
+        prog_title: 'Our Programs', prog_sub: 'Tailored for every developmental stage.',
+        prog1_title: 'Infants & Toddlers', prog1_desc: 'Attentive sleep, nutrition, hygiene, and safe sensory stimulation.',
+        prog2_title: 'Montessori & Activities', prog2_desc: 'Independence, focus, fine motor skills, Arabic & English.',
+        prog3_title: 'Quran & Values', prog3_desc: 'Gentle recitation and everyday manners.',
+        branches_title: 'Our Faisal Branches', reviews_title: 'Parents Reviews',
+        book_badge: 'Admissions', book_title: 'Book Your Child Online', book_sub: 'Our branch team will contact you shortly.',
+        lbl_parent_name: 'Parent Full Name *', lbl_parent_phone: 'Phone / WhatsApp *', lbl_child_name: 'Child Name *',
+        lbl_child_age: 'Child Age *', lbl_branch: 'Branch *', lbl_service: 'Program / Service *', lbl_notes: 'Additional Notes',
+        btn_submit_booking: 'Submit Booking Request', footer_rights: 'All rights reserved © 2026 Pinocchio Academy'
+      }
+    };
+
+    function toggleLang() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      document.documentElement.lang = currentLang;
+      document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+      document.getElementById('lang-btn').textContent = currentLang === 'ar' ? 'EN' : 'عربي';
+      const dict = I18N[currentLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.dataset.i18n;
+        if (dict[k]) el.innerHTML = dict[k];
+      });
+      loadBranchesAndReviews();
+    }
+
+    async function loadBranchesAndReviews() {
+      const [bRes, rRes] = await Promise.all([
+        sb.from('branches').select('*').eq('is_active', true).order('code'),
+        sb.from('reviews').select('*').eq('is_published', true).order('created_at', { ascending: false }).limit(6)
+      ]);
+
+      const branches = bRes.data || [];
+      document.getElementById('bk-branch').innerHTML = branches.map(b =>
+        `<option value="${b.id}">${currentLang === 'ar' ? b.name_ar : (b.name_en || b.name_ar)}</option>`
+      ).join('');
+
+      document.getElementById('branches-grid').innerHTML = branches.length
+        ? branches.map(b => `
+            <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100 space-y-2">
+              <div class="flex justify-between items-center">
+                <h3 class="font-black text-lg text-blue-950">${currentLang === 'ar' ? b.name_ar : (b.name_en || b.name_ar)}</h3>
+                <span class="text-xs font-mono bg-blue-50 text-blue-800 px-2.5 py-1 rounded-lg">${b.code}</span>
+              </div>
+              <p class="text-xs text-slate-600">📍 ${b.address || 'فيصل، الجيزة'}</p>
+              <p class="text-xs font-bold text-emerald-700">📞 ${b.phone || '-'}</p>
+            </div>`).join('')
+        : '<p class="col-span-2 text-center text-xs text-slate-400">لا توجد فروع نشطة حالياً</p>';
+
+      const reviews = rRes.data || [];
+      document.getElementById('reviews-grid').innerHTML = reviews.length
+        ? reviews.map(r => `
+            <div class="bg-white rounded-3xl p-5 shadow-sm border border-slate-100 space-y-2">
+              <p class="text-amber-500 text-sm">${'⭐'.repeat(Number(r.rating) || 5)}</p>
+              <p class="text-xs text-slate-700 leading-relaxed">"${r.comment || ''}"</p>
+            </div>`).join('')
+        : `<p class="col-span-3 text-center text-xs text-slate-400">${currentLang === 'ar' ? 'لا توجد تقييمات منشورة بعد' : 'No published reviews yet'}</p>`;
+    }
+
+    document.getElementById('booking-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('bk-submit-btn');
+      const fb = document.getElementById('bk-feedback');
+      btn.disabled = true;
+      btn.textContent = currentLang === 'ar' ? 'جاري الإرسال...' : 'Submitting...';
+      fb.classList.add('hidden');
+
+      const { error } = await sb.from('online_bookings').insert({
+        branch_id: document.getElementById('bk-branch').value || null,
+        parent_name: document.getElementById('bk-parent-name').value.trim(),
+        parent_phone: document.getElementById('bk-parent-phone').value.trim(),
+        child_name: document.getElementById('bk-child-name').value.trim(),
+        child_age: document.getElementById('bk-child-age').value.trim(),
+        requested_service: document.getElementById('bk-service').value,
+        notes: document.getElementById('bk-notes').value.trim() || null,
+        status: 'new'
+      });
+
+      btn.disabled = false;
+      btn.textContent = I18N[currentLang].btn_submit_booking;
+      fb.classList.remove('hidden');
+
+      if (error) {
+        fb.className = 'md:col-span-2 p-4 rounded-2xl text-sm font-bold bg-red-50 text-red-700 border border-red-200';
+        fb.textContent = (currentLang === 'ar' ? 'تعذر إرسال الطلب: ' : 'Failed: ') + error.message;
+        return;
+      }
+
+      fb.className = 'md:col-span-2 p-4 rounded-2xl text-sm font-bold bg-emerald-50 text-emerald-800 border border-emerald-200';
+      fb.textContent = currentLang === 'ar'
+        ? '✅ تم استلام طلب حجزك بنجاح! سيتواصل معك فريق الإدارة في أقرب وقت.'
+        : '✅ Booking request received! Our admissions team will contact you soon.';
+      e.target.reset();
     });
-  }
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    const banner = document.getElementById('pwa-install-banner');
-    if (banner) banner.style.display = 'flex';
-  });
+    loadBranchesAndReviews();
+  </script>
 
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    const banner = document.getElementById('pwa-install-banner');
-    if (banner) banner.style.display = 'none';
-  });
+  <script>
+    let deferredInstallPrompt = null;
 
-  async function triggerPortalInstall() {
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
-
-    if (isStandalone) {
-      alert('التطبيق مثبت بالفعل على هاتفك ✅');
-      return;
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw-portal.js').catch(() => {});
+      });
     }
 
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const banner = document.getElementById('pwa-install-banner');
+      if (banner) banner.style.display = 'block';
+    });
+
+    window.addEventListener('appinstalled', () => {
       deferredInstallPrompt = null;
-      return;
-    }
+      const banner = document.getElementById('pwa-install-banner');
+      if (banner) banner.style.display = 'none';
+    });
 
-    if (isIos) {
-      const modal = document.getElementById('pwa-ios-modal');
-      if (modal) modal.style.display = 'flex';
-      return;
-    }
+    async function triggerPortalInstall() {
+      const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+      const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
 
-    window.open('./parent.html?source=pwa', '_self');
-  }
-</script>
+      if (isStandalone) {
+        alert('التطبيق مثبت بالفعل على هاتفك ✅');
+        return;
+      }
+
+      if (deferredInstallPrompt) {
+        deferredInstallPrompt.prompt();
+        await deferredInstallPrompt.userChoice;
+        deferredInstallPrompt = null;
+        return;
+      }
+
+      if (isIos) {
+        const modal = document.getElementById('pwa-ios-modal');
+        if (modal) modal.style.display = 'flex';
+        return;
+      }
+
+      window.location.href = './parent.html?source=pwa';
+    }
+  </script>
 </body>
 </html>
