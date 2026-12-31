@@ -1,0 +1,48 @@
+{
+  "name": "pinocchio-academy-desktop",
+  "version": "1.0.0",
+  "description": "Pinocchio Academy ERP Windows Desktop App (Electron)",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build": "electron-builder --win",
+    "dist": "electron-builder --win --publish always"
+  },
+  "build": {
+    "appId": "com.pinocchio.academy",
+    "productName": "Pinocchio Academy",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "logo.png",
+      "icon.ico"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Pinocchio Academy"
+    }
+  },
+  "devDependencies": {
+    "electron": "^33.4.11",
+    "electron-builder": "^25.0.0"
+  },
+  "allowScripts": {
+    "electron@33.4.11": true
+  }
+}

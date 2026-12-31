@@ -1,26 +1,17 @@
 {
-  "name": "Pinocchio Academy - لوحة الإدارة",
-  "short_name": "Pinocchio ERP",
-  "description": "نظام إدارة حضانة Pinocchio Academy — أطفال، موظفون، فواتير، حضور QR، وتقارير.",
-  "start_url": "./index.html",
+  "name": "Pinocchio — الموظفين",
+  "short_name": "الموظفين",
+  "description": "تطبيق موظفي حضانة Pinocchio Academy — تسجيل الحضور والانصراف، التقارير اليومية، والتحقق من كود الاستلام.",
+  "start_url": "./staff.html?source=pwa",
+  "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
+  "orientation": "portrait",
   "background_color": "#F4F8FB",
-  "theme_color": "#0369A1",
+  "theme_color": "#0F766E",
   "dir": "rtl",
   "lang": "ar",
   "icons": [
-    {
-      "src": "./logo.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any maskable"
-    },
-    {
-      "src": "./logo.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
-    }
+    { "src": "./logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "./logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
