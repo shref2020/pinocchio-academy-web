@@ -274,7 +274,7 @@ body.theme-dark {
   <link rel="stylesheet" href="./theme.css?v=8" />
   <link rel="manifest" href="./manifest.json" />
   <meta name="theme-color" content="#0369A1" />
-  <meta name="pinocchio-build" content="phone-login-v4-2026-12-31" />
+  <meta name="pinocchio-build" content="phone-login-v5-2026-12-31" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Pinocchio ERP" />
   <link rel="apple-touch-icon" href="./logo.png" />
@@ -3580,6 +3580,8 @@ body.theme-dark {
       if (errBox) { errBox.textContent = ''; errBox.classList.add('hidden'); }
       document.getElementById('tsm-edit-id').value = u ? u.id : '';
       document.getElementById('tsm-title').textContent = u ? `تعديل صلاحيات: ${u.full_name}` : 'إضافة موظف محلي';
+      const submitBtn = document.getElementById('tsm-submit-btn');
+      if (submitBtn) submitBtn.textContent = u ? 'حفظ التعديلات' : '+ إضافة موظف';
       document.getElementById('tsm-display-name').value = u ? (u.full_name || '') : '';
       document.getElementById('tsm-username').value = u ? (u.email || u.phone || '') : '';
       document.getElementById('tsm-username').disabled = !!u;
@@ -3669,7 +3671,7 @@ body.theme-dark {
       } catch (err) {
         showErr('خطأ غير متوقع: ' + (err?.message || String(err)));
       } finally {
-        if (btn) { btn.disabled = false; btn.textContent = 'حفظ التعديلات'; }
+        if (btn) { const isEdit = !!document.getElementById('tsm-edit-id')?.value; btn.disabled = false; btn.textContent = isEdit ? 'حفظ التعديلات' : '+ إضافة موظف'; }
       }
     }, true);
 
