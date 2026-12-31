@@ -3,155 +3,150 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pinocchio Academy | بوابة ولي الأمر والموظفين</title>
-  <link rel="manifest" href="./manifest-portal.json" />
-<meta name="theme-color" content="#0369A1" />
-<meta name="apple-mobile-web-app-capable" content="yes" />
-<meta name="apple-mobile-web-app-status-bar-style" content="default" />
-<meta name="apple-mobile-web-app-title" content="Pinocchio" />
-<link rel="apple-touch-icon" href="./logo.png" />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <title>Pinocchio Academy | تطبيق ولي الأمر</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="icon" type="image/png" href="./logo.png" />
+  <link rel="manifest" href="./manifest-parent.json" />
+  <meta name="theme-color" content="#0369A1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="ولي الأمر" />
+  <link rel="apple-touch-icon" href="./logo.png" />
   <style>
-    body {
-      margin: 0;
-      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
-      background: #F4F8FB;
-      color: #0F172A;
-      direction: rtl;
-    }
-    .wrap {
-      max-width: 960px;
-      margin: 24px auto;
-      padding: 0 16px;
-    }
-    .card {
-      background: #fff;
-      border: 1px solid #DCE8F2;
-      border-radius: 20px;
-      padding: 28px;
-      text-align: center;
-      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
-    }
-    .logo {
-      width: 84px;
-      height: 84px;
-      object-fit: contain;
-      border-radius: 20px;
-      border: 1px solid #DCE8F2;
-      padding: 6px;
-      background: #fff;
-      margin: 0 auto 12px;
-      display: block;
-    }
-    h1 { margin: 0 0 8px; font-size: 24px; font-weight: 800; color: #0369A1; }
-    p { margin: 0 0 20px; color: #475569; font-size: 14px; line-height: 1.8; }
-    .actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-    .btn-primary {
-      background: #0369A1;
-      color: #fff;
-      text-decoration: none;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-    }
-    .btn-amber {
-      background: #F59E0B;
-      color: #0F172A;
-      border: none;
-      padding: 12px 22px;
-      border-radius: 12px;
-      font-weight: 800;
-      font-size: 14px;
-      cursor: pointer;
-    }
+    body { font-family: 'Cairo', system-ui, sans-serif; background: #F4F8FB; color: #0F172A; }
   </style>
 </head>
-<body>
-  <div class="wrap">
-    <div id="pwa-install-banner" style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;border-radius:16px;background:linear-gradient(135deg,#0369A1,#0284C7);color:#fff;font-family:'Cairo',system-ui,sans-serif;direction:rtl;margin:12px auto;max-width:1100px;box-shadow:0 8px 20px rgba(3,105,161,0.18);">
-  <div style="display:flex;align-items:center;gap:10px;">
-    <img src="./logo.png" alt="Pinocchio Academy" style="width:44px;height:44px;border-radius:12px;background:#fff;padding:3px;object-fit:contain;" />
-    <div>
-      <div style="font-weight:800;font-size:14px;">تطبيق Pinocchio Academy</div>
-      <div style="font-size:11px;opacity:0.9;">نزّل التطبيق على تليفونك لمتابعة الحضور والتقارير والفواتير</div>
-    </div>
-  </div>
-  <button id="pwa-install-btn" type="button" onclick="triggerPortalInstall()" style="background:#F59E0B;color:#0F172A;border:none;border-radius:12px;padding:10px 16px;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;">
-    📲 تحميل التطبيق
-  </button>
-</div>
-
-<div id="pwa-ios-modal" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,0.6);align-items:center;justify-content:center;padding:16px;direction:rtl;font-family:'Cairo',system-ui,sans-serif;">
-  <div style="background:#fff;color:#0F172A;border-radius:20px;max-width:360px;width:100%;padding:20px;text-align:center;box-shadow:0 20px 40px rgba(0,0,0,0.25);">
-    <img src="./logo.png" alt="Pinocchio" style="width:56px;height:56px;border-radius:16px;border:1px solid #DCE8F2;padding:4px;margin:0 auto 10px;" />
-    <h3 style="margin:0 0 8px;font-size:16px;font-weight:800;color:#0369A1;">تثبيت التطبيق على iPhone</h3>
-    <p style="margin:0 0 14px;font-size:13px;line-height:1.7;color:#334155;">
-      1. اضغط زر <strong>المشاركة (Share)</strong> أسفل متصفح Safari.<br />
-      2. اختر <strong>Add to Home Screen</strong> (إضافة إلى الشاشة الرئيسية).<br />
-      3. اضغط <strong>Add</strong> وسيظهر التطبيق على شاشة هاتفك فوراً.
-    </p>
-    <button type="button" onclick="document.getElementById('pwa-ios-modal').style.display='none'" style="background:#0369A1;color:#fff;border:none;border-radius:12px;padding:10px 22px;font-weight:800;font-size:13px;cursor:pointer;width:100%;">
-      تمام، فهمت
-    </button>
-  </div>
-</div>
-    <div class="card">
-      <img src="./logo.png" alt="Pinocchio Academy" class="logo" />
-      <h1>بوابة الأسرة والموظفين</h1>
-      <p>تابع الحضور والانصراف، التقارير اليومية، الفواتير وإثباتات الدفع، وكود الاستلام الآمن QR/OTP.</p>
-      <div class="actions">
-        <a href="./index.html" class="btn-primary">العودة إلى لوحة الإدارة</a>
-        <button type="button" onclick="triggerPortalInstall()" class="btn-amber">📲 تثبيت التطبيق على الهاتف</button>
+<body class="min-h-screen flex flex-col">
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-sky-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <img src="./logo.png" alt="Pinocchio" onerror="this.style.display='none'" class="w-11 h-11 rounded-2xl border border-amber-200 p-1 bg-white object-contain" />
+        <div>
+          <h1 class="font-black text-base text-sky-950 leading-tight">تطبيق ولي الأمر</h1>
+          <p class="text-[11px] text-slate-500 font-bold">Pinocchio Academy • متابعة الأبناء</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <button id="install-btn" type="button" onclick="installApp()" class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-black px-3.5 py-2 rounded-xl text-xs transition whitespace-nowrap">
+          📲 تثبيت التطبيق
+        </button>
+        <a href="./website.html" class="bg-sky-50 hover:bg-sky-100 text-sky-900 border border-sky-200 font-bold px-3 py-2 rounded-xl text-xs transition whitespace-nowrap">
+          الموقع
+        </a>
       </div>
     </div>
-  </div>
-  <script>
-  let deferredInstallPrompt = null;
+  </header>
 
-  if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw-portal.js').catch(() => {});
-    });
-  }
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 space-y-5">
+    <!-- شاشة الدخول -->
+    <section id="auth-card" class="bg-white rounded-3xl border border-sky-100 p-6 shadow-sm max-w-md mx-auto space-y-4">
+      <div class="text-center space-y-1">
+        <span class="inline-block text-xs font-extrabold px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200">بوابة الأسرة</span>
+        <h2 class="text-xl font-black text-slate-900">دخول ولي الأمر</h2>
+        <p class="text-xs text-slate-500">سجّل دخولك لمتابعة الحضور، التقارير اليومية، الفواتير، وكود الاستلام.</p>
+      </div>
+      <form id="login-form" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">البريد الإلكتروني</label>
+          <input id="auth-email" type="email" required placeholder="parent@example.com" class="w-full border border-slate-200 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-sky-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+          <input id="auth-password" type="password" required class="w-full border border-slate-200 rounded-2xl px-4 py-3 outline-none focus:ring-2 focus:ring-sky-600" />
+        </div>
+        <div id="auth-error" class="hidden text-xs font-bold text-red-700 bg-red-50 border border-red-200 rounded-2xl p-3"></div>
+        <button id="auth-submit" type="submit" class="w-full bg-sky-700 hover:bg-sky-800 text-white font-black py-3.5 rounded-2xl shadow transition">
+          تسجيل الدخول
+        </button>
+      </form>
+    </section>
 
-  window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredInstallPrompt = e;
-    const banner = document.getElementById('pwa-install-banner');
-    if (banner) banner.style.display = 'flex';
-  });
+    <!-- التطبيق بعد الدخول -->
+    <section id="app-shell" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl border border-sky-100 p-5 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <div class="flex flex-wrap items-center gap-3">
+          <div>
+            <p class="text-xs text-slate-500 font-bold">مرحباً بك</p>
+            <h2 id="user-label" class="text-lg font-black text-slate-900">—</h2>
+          </div>
+          <select id="student-select" onchange="onStudentChange()" class="border border-sky-200 bg-sky-50 text-sky-950 font-extrabold text-xs rounded-xl px-3 py-2 outline-none"></select>
+        </div>
+        <div class="flex items-center gap-2">
+          <button type="button" onclick="refreshParentData()" class="bg-sky-50 hover:bg-sky-100 text-sky-800 font-extrabold px-3.5 py-2 rounded-xl text-xs">
+            🔄 تحديث
+          </button>
+          <button type="button" onclick="signOutApp()" class="bg-red-50 hover:bg-red-100 text-red-700 font-extrabold px-3.5 py-2 rounded-xl text-xs">
+            خروج
+          </button>
+        </div>
+      </div>
 
-  window.addEventListener('appinstalled', () => {
-    deferredInstallPrompt = null;
-    const banner = document.getElementById('pwa-install-banner');
-    if (banner) banner.style.display = 'none';
-  });
+      <div id="sync-notice" class="hidden text-xs font-bold rounded-2xl px-4 py-3 border"></div>
 
-  async function triggerPortalInstall() {
-    const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-    const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+      <!-- تبويبات ولي الأمر -->
+      <div class="flex flex-wrap gap-2">
+        <button type="button" data-tab="overview" onclick="switchTab('overview')" class="tab-btn bg-sky-700 text-white font-extrabold px-4 py-2.5 rounded-2xl text-xs">📋 الحضور والتقارير</button>
+        <button type="button" data-tab="pickup" onclick="switchTab('pickup')" class="tab-btn bg-white text-slate-700 border border-slate-200 font-extrabold px-4 py-2.5 rounded-2xl text-xs">🔐 كود الاستلام</button>
+        <button type="button" data-tab="invoices" onclick="switchTab('invoices')" class="tab-btn bg-white text-slate-700 border border-slate-200 font-extrabold px-4 py-2.5 rounded-2xl text-xs">🧾 الفواتير والإيصالات</button>
+      </div>
 
-    if (isStandalone) {
-      alert('التطبيق مثبت بالفعل على هاتفك ✅');
-      return;
-    }
+      <!-- 1. الحضور والتقارير -->
+      <div id="tab-overview" class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="font-black text-sky-950">🕒 سجل الحضور والانصراف</h3>
+            <span id="stars-badge" class="text-xs font-black bg-amber-100 text-amber-900 px-3 py-1 rounded-full">⭐ 0 نجمة</span>
+          </div>
+          <div id="attendance-list" class="space-y-2 text-xs text-slate-600">جاري التحميل...</div>
+        </div>
 
-    if (deferredInstallPrompt) {
-      deferredInstallPrompt.prompt();
-      await deferredInstallPrompt.userChoice;
-      deferredInstallPrompt = null;
-      return;
-    }
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+          <h3 class="font-black text-sky-950">📝 التقارير اليومية</h3>
+          <div id="reports-list" class="space-y-2 text-xs text-slate-600">جاري التحميل...</div>
+        </div>
+      </div>
 
-    if (isIos) {
-      const modal = document.getElementById('pwa-ios-modal');
-      if (modal) modal.style.display = 'flex';
-      return;
-    }
+      <!-- 2. كود الاستلام QR / OTP -->
+      <div id="tab-pickup" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <form id="pickup-form" class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3 text-sm">
+          <h3 class="font-black text-amber-800">🔐 إصدار تصريح استلام مؤقت</h3>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">اسم المستلم</label>
+            <input id="pk-receiver" type="text" required placeholder="مثال: الجدة / خال الطفل" class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الهاتف</label>
+            <input id="pk-phone" type="tel" required placeholder="010xxxxxxxx" class="w-full border border-slate-200 rounded-2xl px-4 py-2.5 outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <button type="submit" class="w-full bg-amber-500 hover:bg-amber-600 text-slate-950 font-black py-3 rounded-2xl text-xs">
+            توليد كود OTP وتصريح الاستلام
+          </button>
+          <div id="pickup-feedback" class="hidden text-xs font-bold rounded-2xl p-3"></div>
+        </form>
 
-    window.open('./parent.html?source=pwa', '_self');
-  }
-</script>
-</body>
-</html>
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+          <h3 class="font-black text-slate-900">🎫 التصاريح النشطة والسابقة</h3>
+          <div id="pickup-list" class="space-y-2 text-xs text-slate-600">جاري التحميل...</div>
+        </div>
+      </div>
+
+      <!-- 3. الفواتير وإثباتات الدفع -->
+      <div id="tab-invoices" class="hidden space-y-4">
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
+          <h3 class="font-black text-emerald-800">🧾 الفواتير والاشتراكات</h3>
+          <div id="invoices-list" class="space-y-2 text-xs text-slate-600">جاري التحميل...</div>
+        </div>
+
+        <form id="receipt-form" class="bg-white rounded-3xl border border-slate-200 p-5 grid grid-cols-1 md:grid-cols-3 gap-3 text-sm">
+          <div class="md:col-span-3">
+            <h3 class="font-black text-sky-950">📤 رفع إثبات دفع يدوي (فودافون كاش / إنستا باي)</h3>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">رقم الفاتورة</label>
+            <select id="rc-invoice" class="w-full border border-slate-200 rounded-2xl px-3 py-2.5 bg-white text-xs"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">وسيلة الدفع</label>
+            <select id="rc-method" class="w-full border border-slate-200 rounded-
